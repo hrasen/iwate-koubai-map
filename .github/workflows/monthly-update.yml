@@ -1,0 +1,59 @@
+name: Monthly Iwate Koubai Data Update
+
+on:
+  schedule:
+    # 毎月15日 9:00 JST (00:00 UTC)
+    - cron: '0 0 15 * *'
+  workflow_dispatch:
+    inputs:
+      force_notify:
+        description: '更新がなくてもDiscordに通知をテスト送信する'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Iwate HP and update dataset
+        id: updater
+        run: python scripts/update_data.py
+
+      - name: Commit and push if updated
+        if: steps.updater.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ index.html
+          git commit -m "chore: update Iwate koubai data (${{ steps.updater.outputs.summary }})"
+          git push
+
+      - name: Notify Discord on update or alert
+        if: >-
+          (steps.updater.outputs.updated == 'true' ||
+           steps.updater.outputs.needs_manual == 'true' ||
+           github.event.inputs.force_notify == 'true') &&
+          secrets.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PAGE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          UPDATED: ${{ steps.updater.outputs.updated }}
+          NEEDS_MANUAL: ${{ steps.updater.outputs.needs_manual }}
+          SUMMARY: ${{ steps.updater.outputs.summary }}
+        run: python scripts/notify_discord.py

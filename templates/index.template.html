@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="岩手県 公売マップ" />
+  <meta name="theme-color" content="#059669" />
+  <title>岩手県 県有林産物公売結果 振興局別マップ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #059669;
+      --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
+      --accent: #10b981;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-fg: #022c22;
+      --secondary: #1e293b;
+      --accent: #34d399;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    @media (min-width: 768px) { body { padding: 20px 24px 32px; } }
+
+    .container { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+    @media (min-width: 768px) { .card { padding: 16px; } }
+
+    /* Header */
+    .header { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    @media (min-width: 960px) { .header { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+    .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    @media (min-width: 768px) { h1 { font-size: 24px; } }
+    h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .sub-text { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* Controls */
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg-group { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; color: var(--muted);
+      font: inherit; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 7px;
+      cursor: pointer; min-height: 34px; touch-action: manipulation; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active { background: var(--primary); color: var(--primary-fg); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+
+    .btn-outline {
+      appearance: none; background: var(--secondary); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px;
+      min-height: 34px; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-outline:hover { opacity: 0.9; }
+    .hidden { display: none !important; }
+
+    /* Year bar */
+    .year-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .year-scroll {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    }
+    @media (min-width: 768px) { .year-scroll { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; } }
+    .year-btn {
+      appearance: none; flex-shrink: 0; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      border-radius: 8px; font: inherit; font-size: 12px; font-weight: 500; padding: 7px 11px; min-height: 36px;
+      cursor: pointer; touch-action: manipulation; font-variant-numeric: tabular-nums; transition: all 0.15s ease;
+    }
+    .year-btn:hover { background: var(--secondary); }
+    .year-btn.active { background: var(--primary); color: var(--primary-fg); border-color: transparent; font-weight: 700; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 960px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.2; }
+    @media (min-width: 768px) { .kpi-value { font-size: 24px; } }
+    .kpi-accent { color: var(--accent); }
+    .kpi-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 3px; }
+
+    /* Main 2-column grid */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: 1fr 1fr; gap: 16px; } }
+    .right-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Map */
+    .map-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .legend-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .legend-bar { width: 92px; height: 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .map-stage { position: relative; width: 100%; display: flex; justify-content: center; }
+    #iwate-map { width: 100%; max-width: 490px; height: auto; display: block; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .map-path { transition: fill 0.2s ease, fill-opacity 0.16s ease; cursor: pointer; }
+    .region-outline { pointer-events: none; }
+    .map-label { pointer-events: none; user-select: none; }
+    .map-footer {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted);
+    }
+
+    /* Mobile / Touch Selected Banner */
+    .selected-banner {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--secondary);
+      border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Desktop Tooltip */
+    .tooltip {
+      position: fixed; z-index: 60; pointer-events: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); padding: 11px 13px; font-size: 12px; min-width: 215px;
+    }
+    .tt-title { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+    .tt-sub { color: var(--muted); margin-bottom: 8px; }
+    .tt-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tt-sep { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th.num, td.num { text-align: right; }
+    td { padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tr.clickable { cursor: pointer; transition: background 0.12s ease; }
+    tr.clickable:hover { background: var(--secondary); }
+    tr.selected-row { background: var(--secondary); font-weight: 700; }
+    tr.total-row td { border-top: 2px solid var(--border); border-bottom: none; font-weight: 800; padding-top: 10px; }
+    .dot-b { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+    .share-cell { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .share-track { width: 44px; height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .share-fill { height: 100%; border-radius: 999px; }
+    .cell-sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+    /* Trend chart */
+    .trend-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .trend-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+    .bar-group { cursor: pointer; transition: opacity 0.15s ease; }
+    .bar-group:hover { opacity: 0.85; }
+    .notes { font-size: 11.5px; color: var(--muted); margin: 12px 0 0; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="meta-line">
+          <span class="dot-live"></span>
+          <span>岩手県公式HP「公売情報」 県有林産物（立木）公売結果</span>
+          <span>・</span>
+          <span id="hdr-range"></span>
+          <span>・</span>
+          <span id="hdr-updated"></span>
+        </div>
+        <h1>岩手県 振興局別 公売結果マップ</h1>
+      </div>
+      <div class="controls-row">
+        <div class="seg-group" role="group" aria-label="区域粒度">
+          <button id="btn-mode-bureau" class="seg-btn">4 広域振興局別</button>
+          <button id="btn-mode-sub" class="seg-btn">11 林務管内別</button>
+        </div>
+        <div class="seg-group" role="group" aria-label="色分け指標">
+          <button id="btn-metric-amount" class="seg-btn">落札額</button>
+          <button id="btn-metric-area" class="seg-btn">面積(ha)</button>
+          <button id="btn-metric-count" class="seg-btn">件数</button>
+        </div>
+        <button id="btn-theme" class="btn-outline" title="ライト／ダーク切替" aria-label="テーマ切替">🌗</button>
+      </div>
+    </header>
+
+    <!-- Fiscal Year Selector -->
+    <section class="card">
+      <div class="year-header">
+        <div>
+          <span style="font-size:12.5px;font-weight:700;color:var(--muted);">表示年度を選択</span>
+          <span id="year-note" style="font-size:12px;color:var(--muted);margin-left:6px;"></span>
+        </div>
+        <div class="controls-row">
+          <button id="btn-clear-region" class="btn-outline hidden">✕ 全県表示に戻す</button>
+          <button id="btn-play" class="btn-outline">
+            <span id="play-icon">▶</span>
+            <span id="play-label">年度推移を再生</span>
+          </button>
+        </div>
+      </div>
+      <div id="year-buttons" class="year-scroll"></div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label" id="kpi-scope-label">岩手県全体 落札件数</div>
+        <div class="kpi-value" id="kpi-count">-</div>
+        <div class="kpi-sub" id="kpi-count-sub"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">落札面積合計</div>
+        <div class="kpi-value" id="kpi-area">-</div>
+        <div class="kpi-sub" id="kpi-area-sub"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">落札額合計（税抜）</div>
+        <div class="kpi-value kpi-accent" id="kpi-amount">-</div>
+        <div class="kpi-sub" id="kpi-amount-sub"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">1haあたり平均落札額</div>
+        <div class="kpi-value" id="kpi-unit">-</div>
+        <div class="kpi-sub" id="kpi-unit-sub"></div>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <section class="main-grid">
+      <!-- Map Card -->
+      <div class="card">
+        <div class="map-top">
+          <div>
+            <h2 id="map-title">4 広域振興局別マップ</h2>
+            <p class="sub-text">地域をタップ／クリックすると詳細と年度推移を絞り込めます</p>
+          </div>
+          <div class="legend-wrap">
+            <span id="legend-min">0</span>
+            <div id="legend-bar" class="legend-bar"></div>
+            <span id="legend-max">-</span>
+          </div>
+        </div>
+        <div class="map-stage">
+          <svg id="iwate-map" viewBox="0 0 460 600" role="img" aria-label="岩手県振興局別公売結果マップ"></svg>
+          <div id="map-tooltip" class="tooltip hidden">
+            <div class="tt-title" id="tt-region"></div>
+            <div class="tt-sub" id="tt-muni"></div>
+            <div class="tt-row"><span style="color:var(--muted);">落札件数</span><strong id="tt-count"></strong></div>
+            <div class="tt-row"><span style="color:var(--muted);">面積</span><strong id="tt-area"></strong></div>
+            <div class="tt-row"><span style="color:var(--muted);">落札額</span><strong class="kpi-accent" id="tt-amount"></strong></div>
+            <div class="tt-row tt-sep"><span style="color:var(--muted);">ha単価</span><span id="tt-unit"></span></div>
+          </div>
+        </div>
+        <div id="selected-banner" class="selected-banner hidden"></div>
+        <div class="map-footer">
+          <span>地図境界：国土数値情報（N03）岩手県33市町村</span>
+          <span id="latest-note-footer"></span>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-stack">
+        <!-- Region Breakdown -->
+        <div class="card">
+          <div class="year-header" style="margin-bottom:6px;">
+            <h2 id="breakdown-title">広域振興局別 内訳</h2>
+            <span id="breakdown-year-badge" class="sub-text" style="margin:0;"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>振興局 / 管内</th>
+                  <th class="num">件数</th>
+                  <th class="num">面積(ha)</th>
+                  <th class="num">落札額(円)</th>
+                  <th class="num">構成比</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Trend Chart -->
+        <div class="card">
+          <div class="trend-head">
+            <div>
+              <h2 id="trend-title">年度別推移</h2>
+              <p class="sub-text">棒をタップ／クリックすると該当年度の地図に切り替わります</p>
+            </div>
+            <div id="trend-legend" class="trend-legend"></div>
+          </div>
+          <div class="table-wrap">
+            <svg id="trend-chart" viewBox="0 0 560 225" style="width:100%;min-width:410px;height:auto;display:block;"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Year x Bureau Matrix -->
+    <section class="card">
+      <div style="margin-bottom:8px;">
+        <h2>年度別 × 広域振興局別 公売結果一覧</h2>
+        <p class="sub-text">各セルに「落札額（万円）／ 件数・面積(ha)」を表示。行をタップすると地図に反映されます</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>年度</th>
+              <th class="num">盛岡広域振興局</th>
+              <th class="num">県南広域振興局</th>
+              <th class="num">沿岸広域振興局</th>
+              <th class="num">県北広域振興局</th>
+              <th class="num">全県合計</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody"></tbody>
+        </table>
+      </div>
+      <p class="notes">
+        出典：<a href="https://www.pref.iwate.jp/sangyoukoyou/ringyou/kenyuurin/koubai/index.html" target="_blank" rel="noopener" style="color:var(--primary);">岩手県公式HP「公売情報（県有林産物）」</a>。<br />
+        注記：①全年度で基準を統一するため、結果が「落（落札）」の物件のみを集計しています（不落・応札なしは除外）。②落札額は税抜額です。③毎月15日 9:00（JST）にGitHub Actionsが岩手県HPの更新を自動確認し、新規データがあれば本ページを自動更新します。
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const MAP_DATA = /*__MAP_DATA__*/;
+    const AUCTION_DATA = /*__AUCTION_DATA__*/;
+
+    const BUREAU_COLORS = {
+      "盛岡広域振興局": "#10b981",
+      "県南広域振興局": "#3b82f6",
+      "沿岸広域振興局": "#06b6d4",
+      "県北広域振興局": "#f59e0b"
+    };
+
+    // Init theme from OS preference
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.classList.add("dark");
+    }
+
+    const state = {
+      year: "ALL",
+      mode: "bureau",
+      metric: "amount",
+      selectedRegion: null,
+      hoveredRegion: null,
+      playing: false,
+      playTimer: null
+    };
+
+    const fmtInt = n => Math.round(n).toLocaleString("ja-JP");
+    const fmtArea = a => a.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtAreaShort = a => a.toLocaleString("ja-JP", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    function fmtYenShort(yen) {
+      if (yen === 0) return "0円";
+      if (yen >= 1e8) return (yen / 1e8).toFixed(2) + "億円";
+      return Math.round(yen / 1e4).toLocaleString("ja-JP") + "万円";
+    }
+    const fmtYenMan = yen => Math.round(yen / 1e4).toLocaleString("ja-JP") + "万円";
+    const isLightTheme = () => !document.documentElement.classList.contains("dark");
+    const getRegionKeys = () => state.mode === "bureau" ? AUCTION_DATA.bureaus : AUCTION_DATA.suboffices.map(s => s.name);
+
+    function getRegionStatsForYear(yearKey, mode = state.mode) {
+      const src = mode === "bureau" ? AUCTION_DATA.by_bureau : AUCTION_DATA.by_suboffice;
+      const keys = mode === "bureau" ? AUCTION_DATA.bureaus : AUCTION_DATA.suboffices.map(s => s.name);
+      const res = {};
+      keys.forEach(k => res[k] = { count: 0, area_ha: 0, amount_yen: 0 });
+      const targetYears = yearKey === "ALL" ? AUCTION_DATA.years.map(y => String(y.fy)) : [String(yearKey)];
+      targetYears.forEach(fy => {
+        if (!src[fy]) return;
+        keys.forEach(k => {
+          const d = src[fy][k] || { count: 0, area_ha: 0, amount_yen: 0 };
+          res[k].count += d.count;
+          res[k].area_ha = Math.round((res[k].area_ha + d.area_ha) * 100) / 100;
+          res[k].amount_yen += d.amount_yen;
+        });
+      });
+      return res;
+    }
+
+    function getMetricValue(d) {
+      if (state.metric === "amount") return d.amount_yen;
+      if (state.metric === "area") return d.area_ha;
+      return d.count;
+    }
+
+    function getChoroplethColor(value, maxVal) {
+      const light = isLightTheme();
+      if (value <= 0 || maxVal <= 0) return light ? "#e2e8f0" : "#1e293b";
+      const t = Math.pow(Math.min(1, value / maxVal), 0.72);
+      const stops = light
+        ? [[209, 250, 229], [110, 231, 183], [16, 185, 129], [5, 150, 105], [6, 95, 70]]
+        : [[6, 78, 59], [4, 120, 87], [5, 150, 105], [16, 185, 129], [52, 211, 153]];
+      const scaled = t * (stops.length - 1);
+      const idx = Math.min(stops.length - 2, Math.floor(scaled));
+      const f = scaled - idx;
+      const c0 = stops[idx], c1 = stops[idx + 1];
+      return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*f)},${Math.round(c0[1]+(c1[1]-c0[1])*f)},${Math.round(c0[2]+(c1[2]-c0[2])*f)})`;
+    }
+
+    function updateHeaderMeta() {
+      const ys = AUCTION_DATA.years;
+      const first = ys[0], last = ys[ys.length - 1];
+      const allStats = getRegionStatsForYear("ALL", "bureau");
+      const totCnt = Object.values(allStats).reduce((s, d) => s + d.count, 0);
+      document.getElementById("hdr-range").textContent = `${first.label}〜${last.label}（全${ys.length}年度・落札${fmtInt(totCnt)}件）`;
+      document.getElementById("hdr-updated").textContent = `最終確認：${AUCTION_DATA.updated_at || "-"}`;
+      document.getElementById("latest-note-footer").textContent = last.note ? `※${last.label}は${last.note}` : "";
+    }
+
+    function updateToggleStyles() {
+      [["btn-mode-bureau", state.mode === "bureau"],
+       ["btn-mode-sub", state.mode === "suboffice"],
+       ["btn-metric-amount", state.metric === "amount"],
+       ["btn-metric-area", state.metric === "area"],
+       ["btn-metric-count", state.metric === "count"]
+      ].forEach(([id, active]) => {
+        document.getElementById(id).classList.toggle("active", active);
+      });
+    }
+
+    function renderYearButtons() {
+      const wrap = document.getElementById("year-buttons");
+      wrap.innerHTML = "";
+      const ys = AUCTION_DATA.years;
+      const items = [{ key: "ALL", text: `全${ys.length}年度累計` }, ...ys.map(y => ({ key: String(y.fy), text: `${y.code} (${y.fy})` }))];
+      items.forEach(it => {
+        const btn = document.createElement("button");
+        btn.className = "year-btn" + (state.year === it.key ? " active" : "");
+        btn.textContent = it.text;
+        btn.onclick = () => { stopPlay(); state.year = it.key; renderAll(); };
+        wrap.appendChild(btn);
+      });
+      const yObj = ys.find(y => String(y.fy) === state.year);
+      document.getElementById("year-note").textContent = state.year === "ALL"
+        ? `（${ys[0].label}〜${ys[ys.length - 1].label} 累計）`
+        : `（${yObj.label}${yObj.note ? "・" + yObj.note : ""}）`;
+    }
+
+    function renderKPIs(stats) {
+      const keys = getRegionKeys();
+      let totalCount = 0, totalArea = 0, totalAmount = 0;
+      keys.forEach(k => { totalCount += stats[k].count; totalArea += stats[k].area_ha; totalAmount += stats[k].amount_yen; });
+
+      let count = totalCount, area = totalArea, amount = totalAmount;
+      if (state.selectedRegion && stats[state.selectedRegion]) {
+        const d = stats[state.selectedRegion];
+        count = d.count; area = d.area_ha; amount = d.amount_yen;
+        document.getElementById("kpi-scope-label").textContent = `${state.selectedRegion} 落札件数`;
+      } else {
+        document.getElementById("kpi-scope-label").textContent = "岩手県全体 落札件数";
+      }
+
+      const nYears = AUCTION_DATA.years.length;
+      document.getElementById("kpi-count").textContent = `${fmtInt(count)} 件`;
+      document.getElementById("kpi-count-sub").textContent = state.selectedRegion
+        ? `全県比 ${totalCount ? (count / totalCount * 100).toFixed(1) : "0.0"}%`
+        : (state.year === "ALL" ? `年平均 ${(count / nYears).toFixed(1)} 件` : `1件平均 ${count ? fmtAreaShort(area / count) : "0.0"} ha`);
+
+      document.getElementById("kpi-area").textContent = `${fmtArea(area)} ha`;
+      document.getElementById("kpi-area-sub").textContent = state.selectedRegion
+        ? `全県比 ${totalArea ? (area / totalArea * 100).toFixed(1) : "0.0"}%`
+        : (state.year === "ALL" ? `年平均 ${fmtAreaShort(area / nYears)} ha` : `全県計 ${fmtInt(count)} 物件`);
+
+      document.getElementById("kpi-amount").textContent = fmtYenShort(amount);
+      document.getElementById("kpi-amount-sub").textContent = `${fmtInt(amount)} 円`;
+
+      const unitPerHa = area > 0 ? amount / area : 0;
+      document.getElementById("kpi-unit").textContent = area > 0 ? `${Math.round(unitPerHa / 1e4).toLocaleString("ja-JP")} 万円/ha` : "-";
+      document.getElementById("kpi-unit-sub").textContent = count > 0 ? `1件平均 ${fmtYenShort(amount / count)}` : "落札実績なし";
+
+      document.getElementById("btn-clear-region").classList.toggle("hidden", !state.selectedRegion);
+
+      const banner = document.getElementById("selected-banner");
+      if (state.selectedRegion && stats[state.selectedRegion]) {
+        const d = stats[state.selectedRegion];
+        banner.classList.remove("hidden");
+        banner.innerHTML = `
+          <div><strong>${state.selectedRegion}</strong>：<span style="color:var(--accent);font-weight:700;">${fmtYenShort(d.amount_yen)}</span>（${fmtInt(d.count)}件 ／ ${fmtArea(d.area_ha)}ha）</div>
+          <span style="font-size:11.5px;color:var(--muted);">再度タップで解除</span>
+        `;
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function renderMap(stats) {
+      const svg = document.getElementById("iwate-map");
+      const NS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      const keys = getRegionKeys();
+      const maxVal = Math.max(0, ...keys.map(k => getMetricValue(stats[k])));
+      const light = isLightTheme();
+      const ys = AUCTION_DATA.years;
+      const yLabel = state.year === "ALL" ? `全${ys.length}年度累計` : ys.find(y => String(y.fy) === state.year).label;
+      const mLabel = state.metric === "amount" ? "落札額" : state.metric === "area" ? "面積" : "件数";
+      document.getElementById("map-title").textContent = `${state.mode === "bureau" ? "4 広域振興局別" : "11 林務管内別"}マップ（${yLabel}・${mLabel}）`;
+
+      document.getElementById("legend-bar").style.background = light
+        ? "linear-gradient(90deg, #d1fae5, #6ee7b7, #10b981, #059669, #065f46)"
+        : "linear-gradient(90deg, #064e3b, #047857, #059669, #10b981, #34d399)";
+      document.getElementById("legend-min").textContent = "0";
+      document.getElementById("legend-max").textContent =
+        state.metric === "amount" ? fmtYenShort(maxVal) :
+        state.metric === "area" ? `${fmtAreaShort(maxVal)}ha` : `${maxVal}件`;
+
+      const byRegion = {};
+      keys.forEach(k => byRegion[k] = []);
+      MAP_DATA.municipalities.forEach(m => {
+        const rk = state.mode === "bureau" ? m.bureau : m.suboffice;
+        if (byRegion[rk]) byRegion[rk].push(m);
+      });
+
+      // Layer 1: Bold region outer border
+      const gOut = document.createElementNS(NS, "g");
+      keys.forEach(rk => {
+        const isSel = state.selectedRegion === rk;
+        byRegion[rk].forEach(m => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", m.d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", isSel ? "#f59e0b" : (light ? "#ffffff" : "#0b1120"));
+          p.setAttribute("stroke-width", isSel ? "5.2" : "3.4");
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("class", "region-outline");
+          gOut.appendChild(p);
+        });
+      });
+      svg.appendChild(gOut);
+
+      // Layer 2: Interactive filled municipalities
+      const gFill = document.createElementNS(NS, "g");
+      keys.forEach(rk => {
+        const fill = getChoroplethColor(getMetricValue(stats[rk]), maxVal);
+        const dimmed = state.selectedRegion && state.selectedRegion !== rk;
+        byRegion[rk].forEach(m => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", m.d);
+          p.setAttribute("fill", fill);
+          p.setAttribute("fill-opacity", dimmed ? "0.35" : "1");
+          p.setAttribute("stroke", light ? "rgba(255,255,255,0.45)" : "rgba(15,23,42,0.45)");
+          p.setAttribute("stroke-width", "0.75");
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("class", "map-path");
+
+          p.addEventListener("pointerenter", e => {
+            if (e.pointerType === "mouse") showTooltip(e, rk, m.name, stats);
+          });
+          p.addEventListener("pointermove", e => {
+            if (e.pointerType === "mouse") moveTooltip(e);
+          });
+          p.addEventListener("pointerleave", () => hideTooltip());
+          p.addEventListener("click", () => {
+            hideTooltip();
+            state.selectedRegion = (state.selectedRegion === rk) ? null : rk;
+            renderAll();
+          });
+          gFill.appendChild(p);
+        });
+      });
+      svg.appendChild(gFill);
+
+      // Layer 3: Selected highlight outline
+      if (state.selectedRegion && byRegion[state.selectedRegion]) {
+        const gSel = document.createElementNS(NS, "g");
+        byRegion[state.selectedRegion].forEach(m => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", m.d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", "#f59e0b");
+          p.setAttribute("stroke-width", "1.6");
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("class", "region-outline");
+          gSel.appendChild(p);
+        });
+        svg.appendChild(gSel);
+      }
+
+      // Layer 4: Floating labels
+      const gLbl = document.createElementNS(NS, "g");
+      const centers = state.mode === "bureau" ? MAP_DATA.bureau_centers : MAP_DATA.suboffice_centers;
+      keys.forEach(rk => {
+        const pos = centers[rk];
+        if (!pos) return;
+        const d = stats[rk];
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "map-label");
+        const isSel = state.selectedRegion === rk;
+
+        if (state.mode === "bureau") {
+          const bw = 136, bh = 55;
+          const rx = Math.max(6, Math.min(460 - bw - 6, pos.x - bw / 2));
+          const ry = Math.max(6, Math.min(600 - bh - 6, pos.y - bh / 2));
+
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", rx); rect.setAttribute("y", ry);
+          rect.setAttribute("width", bw); rect.setAttribute("height", bh); rect.setAttribute("rx", "8");
+          rect.setAttribute("fill", light ? "rgba(255,255,255,0.93)" : "rgba(15,23,42,0.9)");
+          rect.setAttribute("stroke", isSel ? "#f59e0b" : (light ? "rgba(15,23,42,0.18)" : "rgba(255,255,255,0.22)"));
+          rect.setAttribute("stroke-width", isSel ? "2" : "1");
+          g.appendChild(rect);
+
+          const dot = document.createElementNS(NS, "circle");
+          dot.setAttribute("cx", rx + 11); dot.setAttribute("cy", ry + 14); dot.setAttribute("r", "3.5");
+          dot.setAttribute("fill", BUREAU_COLORS[rk]);
+          g.appendChild(dot);
+
+          const t1 = document.createElementNS(NS, "text");
+          t1.setAttribute("x", rx + 19); t1.setAttribute("y", ry + 18);
+          t1.setAttribute("font-size", "11.5"); t1.setAttribute("font-weight", "700");
+          t1.setAttribute("fill", light ? "#0f172a" : "#f8fafc");
+          t1.textContent = rk;
+          g.appendChild(t1);
+
+          const t2 = document.createElementNS(NS, "text");
+          t2.setAttribute("x", rx + 10); t2.setAttribute("y", ry + 34);
+          t2.setAttribute("font-size", "10.5");
+          t2.setAttribute("fill", light ? "#334155" : "#cbd5e1");
+          t2.textContent = `${d.count}件 / ${fmtAreaShort(d.area_ha)}ha`;
+          g.appendChild(t2);
+
+          const t3 = document.createElementNS(NS, "text");
+          t3.setAttribute("x", rx + 10); t3.setAttribute("y", ry + 48);
+          t3.setAttribute("font-size", "12"); t3.setAttribute("font-weight", "700");
+          t3.setAttribute("fill", light ? "#047857" : "#34d399");
+          t3.textContent = fmtYenShort(d.amount_yen);
+          g.appendChild(t3);
+        } else {
+          const shortName = rk.replace(/（.*）/, "");
+          const valTxt = state.metric === "amount" ? fmtYenShort(d.amount_yen) :
+                         state.metric === "area" ? `${fmtAreaShort(d.area_ha)}ha` : `${d.count}件`;
+          const bw = 68, bh = 31;
+          const rx = Math.max(4, Math.min(460 - bw - 4, pos.x - bw / 2));
+          const ry = Math.max(4, Math.min(600 - bh - 4, pos.y - bh / 2));
+
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", rx); rect.setAttribute("y", ry);
+          rect.setAttribute("width", bw); rect.setAttribute("height", bh); rect.setAttribute("rx", "6");
+          rect.setAttribute("fill", light ? "rgba(255,255,255,0.92)" : "rgba(15,23,42,0.9)");
+          rect.setAttribute("stroke", isSel ? "#f59e0b" : (light ? "rgba(15,23,42,0.18)" : "rgba(255,255,255,0.22)"));
+          rect.setAttribute("stroke-width", isSel ? "1.8" : "0.9");
+          g.appendChild(rect);
+
+          const t1 = document.createElementNS(NS, "text");
+          t1.setAttribute("x", rx + bw / 2); t1.setAttribute("y", ry + 12.5);
+          t1.setAttribute("text-anchor", "middle"); t1.setAttribute("font-size", "10"); t1.setAttribute("font-weight", "700");
+          t1.setAttribute("fill", light ? "#0f172a" : "#f8fafc");
+          t1.textContent = shortName;
+          g.appendChild(t1);
+
+          const t2 = document.createElementNS(NS, "text");
+          t2.setAttribute("x", rx + bw / 2); t2.setAttribute("y", ry + 25);
+          t2.setAttribute("text-anchor", "middle"); t2.setAttribute("font-size", "9.5"); t2.setAttribute("font-weight", "600");
+          t2.setAttribute("fill", d.count > 0 ? (light ? "#047857" : "#34d399") : (light ? "#94a3b8" : "#64748b"));
+          t2.textContent = valTxt;
+          g.appendChild(t2);
+        }
+        gLbl.appendChild(g);
+      });
+      svg.appendChild(gLbl);
+    }
+
+    function showTooltip(e, rk, muniName, stats) {
+      const d = stats[rk];
+      const tt = document.getElementById("map-tooltip");
+      document.getElementById("tt-region").textContent = rk;
+      document.getElementById("tt-muni").textContent = `市町村：${muniName}`;
+      document.getElementById("tt-count").textContent = `${fmtInt(d.count)} 件`;
+      document.getElementById("tt-area").textContent = `${fmtArea(d.area_ha)} ha`;
+      document.getElementById("tt-amount").textContent = `${fmtInt(d.amount_yen)} 円`;
+      document.getElementById("tt-unit").textContent = d.area_ha > 0 ? `${Math.round(d.amount_yen / d.area_ha / 1e4).toLocaleString("ja-JP")} 万円/ha` : "-";
+      tt.classList.remove("hidden");
+      moveTooltip(e);
+    }
+    function moveTooltip(e) {
+      const tt = document.getElementById("map-tooltip");
+      const pad = 14;
+      let left = e.clientX + pad, top = e.clientY + pad;
+      const rect = tt.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = e.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 10) top = e.clientY - rect.height - pad;
+      tt.style.left = left + "px";
+      tt.style.top = top + "px";
+    }
+    function hideTooltip() { document.getElementById("map-tooltip").classList.add("hidden"); }
+
+    function renderBreakdownTable(stats) {
+      const tbody = document.getElementById("breakdown-tbody");
+      tbody.innerHTML = "";
+      const keys = getRegionKeys();
+      const totMetric = keys.reduce((s, k) => s + getMetricValue(stats[k]), 0);
+      const totCount = keys.reduce((s, k) => s + stats[k].count, 0);
+      const totArea = keys.reduce((s, k) => s + stats[k].area_ha, 0);
+      const totAmount = keys.reduce((s, k) => s + stats[k].amount_yen, 0);
+
+      const ys = AUCTION_DATA.years;
+      document.getElementById("breakdown-title").textContent = state.mode === "bureau" ? "広域振興局別 内訳" : "林務管内別 内訳（11管内）";
+      document.getElementById("breakdown-year-badge").textContent = state.year === "ALL" ? `全${ys.length}年度累計` : ys.find(y => String(y.fy) === state.year).label;
+
+      const sorted = [...keys].sort((a, b) => getMetricValue(stats[b]) - getMetricValue(stats[a]));
+      sorted.forEach(k => {
+        const d = stats[k];
+        const share = totMetric > 0 ? (getMetricValue(d) / totMetric * 100) : 0;
+        const bKey = state.mode === "bureau" ? k : AUCTION_DATA.suboffices.find(s => s.name === k).bureau;
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (state.selectedRegion === k ? " selected-row" : "");
+        tr.onclick = () => { state.selectedRegion = (state.selectedRegion === k) ? null : k; renderAll(); };
+        tr.innerHTML = `
+          <td><span class="dot-b" style="background:${BUREAU_COLORS[bKey]}"></span>${k}</td>
+          <td class="num">${fmtInt(d.count)}件</td>
+          <td class="num">${fmtArea(d.area_ha)}</td>
+          <td class="num" style="font-weight:600;">${fmtInt(d.amount_yen)}</td>
+          <td class="num">
+            <div class="share-cell">
+              <div class="share-track"><div class="share-fill" style="width:${share.toFixed(1)}%;background:${BUREAU_COLORS[bKey]}"></div></div>
+              <span style="min-width:36px;text-align:right;">${share.toFixed(1)}%</span>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const trTot = document.createElement("tr");
+      trTot.className = "total-row";
+      trTot.innerHTML = `
+        <td>合計</td>
+        <td class="num">${fmtInt(totCount)}件</td>
+        <td class="num">${fmtArea(totArea)}</td>
+        <td class="num">${fmtInt(totAmount)}</td>
+        <td class="num">100.0%</td>
+      `;
+      tbody.appendChild(trTot);
+    }
+
+    function renderTrendChart() {
+      const svg = document.getElementById("trend-chart");
+      const NS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      const mLabel = state.metric === "amount" ? "落札額（億円）" : state.metric === "area" ? "面積（ha）" : "件数（件）";
+      document.getElementById("trend-title").textContent = `年度別推移：${state.selectedRegion || "全県・広域振興局別"}（${mLabel}）`;
+
+      const leg = document.getElementById("trend-legend");
+      leg.innerHTML = "";
+      if (!state.selectedRegion) {
+        AUCTION_DATA.bureaus.forEach(b => {
+          const span = document.createElement("span");
+          span.innerHTML = `<span class="dot-b" style="background:${BUREAU_COLORS[b]};border-radius:2px;"></span>${b.slice(0,2)}`;
+          leg.appendChild(span);
+        });
+      }
+
+      const W = 560, H = 225, padL = 48, padR = 12, padT = 22, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const light = isLightTheme();
+      const axisColor = light ? "#94a3b8" : "#475569";
+      const textColor = light ? "#475569" : "#94a3b8";
+
+      const years = AUCTION_DATA.years;
+      const series = years.map(y => {
+        const fy = String(y.fy);
+        if (state.selectedRegion) {
+          const src = state.mode === "bureau" ? AUCTION_DATA.by_bureau[fy] : AUCTION_DATA.by_suboffice[fy];
+          const d = (src && src[state.selectedRegion]) || { count: 0, area_ha: 0, amount_yen: 0 };
+          const bKey = state.mode === "bureau" ? state.selectedRegion : AUCTION_DATA.suboffices.find(s => s.name === state.selectedRegion).bureau;
+          const v = getMetricValue(d);
+          return { fy, code: y.code, total: v, parts: [{ val: v, color: BUREAU_COLORS[bKey] }] };
+        }
+        const parts = AUCTION_DATA.bureaus.map(b => ({
+          val: getMetricValue((AUCTION_DATA.by_bureau[fy] && AUCTION_DATA.by_bureau[fy][b]) || { count: 0, area_ha: 0, amount_yen: 0 }),
+          color: BUREAU_COLORS[b]
+        }));
+        return { fy, code: y.code, total: parts.reduce((s, p) => s + p.val, 0), parts };
+      });
+
+      const maxVal = Math.max(1, ...series.map(s => s.total)) * 1.15;
+
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const yPos = padT + plotH * (1 - frac);
+        const line = document.createElementNS(NS, "line");
+        line.setAttribute("x1", padL); line.setAttribute("x2", W - padR);
+        line.setAttribute("y1", yPos); line.setAttribute("y2", yPos);
+        line.setAttribute("stroke", axisColor);
+        line.setAttribute("stroke-opacity", i === 0 ? "0.6" : "0.22");
+        if (i > 0) line.setAttribute("stroke-dasharray", "3,3");
+        svg.appendChild(line);
+
+        const lbl = document.createElementNS(NS, "text");
+        lbl.setAttribute("x", padL - 6); lbl.setAttribute("y", yPos + 3.5);
+        lbl.setAttribute("text-anchor", "end"); lbl.setAttribute("font-size", "10"); lbl.setAttribute("fill", textColor);
+        const tickV = maxVal * frac;
+        lbl.textContent = state.metric === "amount" ? (tickV / 1e8).toFixed(1) + "億" :
+                          state.metric === "area" ? Math.round(tickV) + "ha" : Math.round(tickV) + "件";
+        svg.appendChild(lbl);
+      }
+
+      const step = plotW / series.length;
+      const barW = Math.min(30, step * 0.62);
+      series.forEach((s, idx) => {
+        const cx = padL + idx * step + step / 2;
+        const x = cx - barW / 2;
+        const isCur = state.year === s.fy;
+
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "bar-group");
+        g.onclick = () => { stopPlay(); state.year = (state.year === s.fy) ? "ALL" : s.fy; renderAll(); };
+
+        if (isCur) {
+          const hl = document.createElementNS(NS, "rect");
+          hl.setAttribute("x", cx - step / 2 + 2); hl.setAttribute("y", padT - 4);
+          hl.setAttribute("width", step - 4); hl.setAttribute("height", plotH + 24); hl.setAttribute("rx", "6");
+          hl.setAttribute("fill", light ? "rgba(16,185,129,0.12)" : "rgba(52,211,153,0.14)");
+          hl.setAttribute("stroke", "#10b981"); hl.setAttribute("stroke-opacity", "0.5");
+          g.appendChild(hl);
+        }
+
+        let curY = padT + plotH;
+        s.parts.forEach(p => {
+          if (p.val <= 0) return;
+          const h = (p.val / maxVal) * plotH;
+          curY -= h;
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", x); rect.setAttribute("y", curY);
+          rect.setAttribute("width", barW); rect.setAttribute("height", Math.max(0.5, h));
+          rect.setAttribute("fill", p.color); rect.setAttribute("rx", "1.5");
+          g.appendChild(rect);
+        });
+
+        const vt = document.createElementNS(NS, "text");
+        vt.setAttribute("x", cx); vt.setAttribute("y", curY - 5);
+        vt.setAttribute("text-anchor", "middle"); vt.setAttribute("font-size", "9.5");
+        vt.setAttribute("font-weight", isCur ? "700" : "500");
+        vt.setAttribute("fill", isCur ? (light ? "#047857" : "#34d399") : textColor);
+        vt.textContent = state.metric === "amount" ? (s.total >= 1e8 ? (s.total / 1e8).toFixed(1) + "億" : Math.round(s.total / 1e4) + "万") :
+                         state.metric === "area" ? Math.round(s.total) : s.total;
+        g.appendChild(vt);
+
+        const xt = document.createElementNS(NS, "text");
+        xt.setAttribute("x", cx); xt.setAttribute("y", padT + plotH + 15);
+        xt.setAttribute("text-anchor", "middle"); xt.setAttribute("font-size", "10.5");
+        xt.setAttribute("font-weight", isCur ? "700" : "500");
+        xt.setAttribute("fill", isCur ? (light ? "#0f172a" : "#f8fafc") : textColor);
+        xt.textContent = s.code;
+        g.appendChild(xt);
+        svg.appendChild(g);
+      });
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById("matrix-tbody");
+      tbody.innerHTML = "";
+      const bureaus = AUCTION_DATA.bureaus;
+      const grand = {};
+      bureaus.forEach(b => grand[b] = { count: 0, area_ha: 0, amount_yen: 0 });
+
+      AUCTION_DATA.years.forEach(y => {
+        const fy = String(y.fy);
+        const rowData = AUCTION_DATA.by_bureau[fy] || {};
+        let tc = 0, ta = 0, ty = 0;
+        const cells = bureaus.map(b => {
+          const d = rowData[b] || { count: 0, area_ha: 0, amount_yen: 0 };
+          tc += d.count; ta += d.area_ha; ty += d.amount_yen;
+          grand[b].count += d.count;
+          grand[b].area_ha = Math.round((grand[b].area_ha + d.area_ha) * 100) / 100;
+          grand[b].amount_yen += d.amount_yen;
+          return `<td class="num">
+            <div style="font-weight:600;">${fmtYenMan(d.amount_yen)}</div>
+            <div class="cell-sub">${d.count}件 / ${fmtAreaShort(d.area_ha)}ha</div>
+          </td>`;
+        }).join("");
+
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (state.year === fy ? " selected-row" : "");
+        tr.onclick = () => { stopPlay(); state.year = (state.year === fy) ? "ALL" : fy; renderAll(); };
+        tr.innerHTML = `
+          <td style="font-weight:700;">${y.label}${y.note ? " ※" : ""}</td>
+          ${cells}
+          <td class="num">
+            <div class="kpi-accent" style="font-weight:700;">${fmtYenShort(ty)}</div>
+            <div class="cell-sub">${tc}件 / ${fmtArea(ta)}ha</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      let gtc = 0, gta = 0, gty = 0;
+      const gCells = bureaus.map(b => {
+        const d = grand[b];
+        gtc += d.count; gta += d.area_ha; gty += d.amount_yen;
+        return `<td class="num">
+          <div>${fmtYenShort(d.amount_yen)}</div>
+          <div class="cell-sub">${d.count}件 / ${fmtArea(d.area_ha)}ha</div>
+        </td>`;
+      }).join("");
+      const trG = document.createElement("tr");
+      trG.className = "clickable total-row" + (state.year === "ALL" ? " selected-row" : "");
+      trG.onclick = () => { stopPlay(); state.year = "ALL"; renderAll(); };
+      trG.innerHTML = `
+        <td>全${AUCTION_DATA.years.length}年度合計</td>
+        ${gCells}
+        <td class="num">
+          <div class="kpi-accent">${fmtYenShort(gty)}</div>
+          <div class="cell-sub">${gtc}件 / ${fmtArea(gta)}ha</div>
+        </td>
+      `;
+      tbody.appendChild(trG);
+    }
+
+    function stopPlay() {
+      if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = null; }
+      state.playing = false;
+      document.getElementById("play-icon").textContent = "▶";
+      document.getElementById("play-label").textContent = "年度推移を再生";
+    }
+
+    function togglePlay() {
+      if (state.playing) { stopPlay(); return; }
+      state.playing = true;
+      document.getElementById("play-icon").textContent = "⏸";
+      document.getElementById("play-label").textContent = "停止";
+      const ys = AUCTION_DATA.years.map(y => String(y.fy));
+      let idx = ys.indexOf(state.year);
+      idx = (idx === -1 || idx === ys.length - 1) ? 0 : idx + 1;
+      state.year = ys[idx];
+      renderAll();
+      state.playTimer = setInterval(() => {
+        idx++;
+        if (idx >= ys.length) { stopPlay(); return; }
+        state.year = ys[idx];
+        renderAll();
+      }, 1200);
+    }
+
+    function renderAll() {
+      updateHeaderMeta();
+      updateToggleStyles();
+      renderYearButtons();
+      const stats = getRegionStatsForYear(state.year, state.mode);
+      renderKPIs(stats);
+      renderMap(stats);
+      renderBreakdownTable(stats);
+      renderTrendChart();
+      renderMatrixTable();
+    }
+
+    document.getElementById("btn-mode-bureau").onclick = () => { state.mode = "bureau"; state.selectedRegion = null; renderAll(); };
+    document.getElementById("btn-mode-sub").onclick = () => { state.mode = "suboffice"; state.selectedRegion = null; renderAll(); };
+    document.getElementById("btn-metric-amount").onclick = () => { state.metric = "amount"; renderAll(); };
+    document.getElementById("btn-metric-area").onclick = () => { state.metric = "area"; renderAll(); };
+    document.getElementById("btn-metric-count").onclick = () => { state.metric = "count"; renderAll(); };
+    document.getElementById("btn-clear-region").onclick = () => { state.selectedRegion = null; renderAll(); };
+    document.getElementById("btn-play").onclick = togglePlay;
+    document.getElementById("btn-theme").onclick = () => { document.documentElement.classList.toggle("dark"); renderAll(); };
+
+    renderAll();
+  </script>
+</body>
+</html>

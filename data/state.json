@@ -1,0 +1,264 @@
+{
+  "pdf_hashes": {
+    "2026": "6c240ee5795ce3475dcab4a2636c9b0e035f49ce7b92197ec7e4c6296f4da44f"
+  },
+  "notes_by_fy": {
+    "2026": "10月公売分まで"
+  },
+  "dynamic_lots_by_fy": {
+    "2026": [
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "5月(1)",
+        "lot_no": "101",
+        "bureau": "県北広域振興局",
+        "suboffice": "久慈（県北本局）",
+        "district": "白前(3)",
+        "area_ha": 0.5,
+        "amount_yen": 750000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "5月(1)",
+        "lot_no": "102",
+        "bureau": "盛岡広域振興局",
+        "suboffice": "盛岡",
+        "district": "岩木",
+        "area_ha": 12.46,
+        "amount_yen": 4789000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "5月(1)",
+        "lot_no": "106",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "宮古",
+        "district": "トソナイ沢（２）～（４）",
+        "area_ha": 12.0,
+        "amount_yen": 6700000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "6月(2)",
+        "lot_no": "201",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "岩泉",
+        "district": "鼠入",
+        "area_ha": 6.01,
+        "amount_yen": 8990000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "6月(2)",
+        "lot_no": "202",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "岩泉",
+        "district": "中鼠入(12)",
+        "area_ha": 7.85,
+        "amount_yen": 24400000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "6月(2)",
+        "lot_no": "203",
+        "bureau": "県南広域振興局",
+        "suboffice": "一関",
+        "district": "鞍掛(1)",
+        "area_ha": 10.65,
+        "amount_yen": 20800000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "6月(2)",
+        "lot_no": "205",
+        "bureau": "県南広域振興局",
+        "suboffice": "花巻",
+        "district": "樺山・鳥谷",
+        "area_ha": 23.98,
+        "amount_yen": 38500000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "6月(2)",
+        "lot_no": "207",
+        "bureau": "県南広域振興局",
+        "suboffice": "花巻",
+        "district": "鍋割",
+        "area_ha": 19.56,
+        "amount_yen": 6000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "6月(2)",
+        "lot_no": "209",
+        "bureau": "県南広域振興局",
+        "suboffice": "花巻",
+        "district": "下前その２",
+        "area_ha": 10.86,
+        "amount_yen": 6000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "7月(3)",
+        "lot_no": "301",
+        "bureau": "盛岡広域振興局",
+        "suboffice": "盛岡",
+        "district": "袖山",
+        "area_ha": 15.09,
+        "amount_yen": 31800000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "8月(4)",
+        "lot_no": "405",
+        "bureau": "県北広域振興局",
+        "suboffice": "久慈（県北本局）",
+        "district": "水沢(1)(2)",
+        "area_ha": 8.44,
+        "amount_yen": 3467000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "9月(5)",
+        "lot_no": "502",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "大船渡",
+        "district": "下大股",
+        "area_ha": 19.08,
+        "amount_yen": 24000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "9月(5)",
+        "lot_no": "505",
+        "bureau": "県北広域振興局",
+        "suboffice": "久慈（県北本局）",
+        "district": "木売内(1)(2)",
+        "area_ha": 13.12,
+        "amount_yen": 3610000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "9月(5)",
+        "lot_no": "506",
+        "bureau": "県北広域振興局",
+        "suboffice": "久慈（県北本局）",
+        "district": "樽木沢(1)(2)(5)(6)",
+        "area_ha": 11.47,
+        "amount_yen": 5530000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "9月(5)",
+        "lot_no": "507",
+        "bureau": "盛岡広域振興局",
+        "suboffice": "盛岡",
+        "district": "繋",
+        "area_ha": 19.41,
+        "amount_yen": 29000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "9月(5)",
+        "lot_no": "508",
+        "bureau": "盛岡広域振興局",
+        "suboffice": "盛岡",
+        "district": "浅岸(8)",
+        "area_ha": 15.75,
+        "amount_yen": 35000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "10月(6)",
+        "lot_no": "603",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "大船渡",
+        "district": "船作山",
+        "area_ha": 19.93,
+        "amount_yen": 6000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "10月(6)",
+        "lot_no": "604",
+        "bureau": "県南広域振興局",
+        "suboffice": "奥州（県南本局）",
+        "district": "衣川",
+        "area_ha": 12.03,
+        "amount_yen": 10430000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "10月(6)",
+        "lot_no": "605",
+        "bureau": "盛岡広域振興局",
+        "suboffice": "盛岡",
+        "district": "浅岸(7)",
+        "area_ha": 28.6,
+        "amount_yen": 29000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "10月(6)",
+        "lot_no": "609",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "宮古",
+        "district": "平滝",
+        "area_ha": 1.04,
+        "amount_yen": 2250000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "10月(6)",
+        "lot_no": "611",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "宮古",
+        "district": "飛(2)",
+        "area_ha": 13.28,
+        "amount_yen": 3000000
+      }
+    ]
+  }
+}

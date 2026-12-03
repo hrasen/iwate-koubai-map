@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="岩手県 公売マップ" />
+  <meta name="theme-color" content="#059669" />
+  <title>岩手県 県有林産物公売結果 振興局別マップ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #059669;
+      --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
+      --accent: #10b981;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-fg: #022c22;
+      --secondary: #1e293b;
+      --accent: #34d399;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    @media (min-width: 768px) { body { padding: 20px 24px 32px; } }
+
+    .container { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+    @media (min-width: 768px) { .card { padding: 16px; } }
+
+    /* Header */
+    .header { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    @media (min-width: 960px) { .header { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+    .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    @media (min-width: 768px) { h1 { font-size: 24px; } }
+    h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .sub-text { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* Controls */
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg-group { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; color: var(--muted);
+      font: inherit; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 7px;
+      cursor: pointer; min-height: 34px; touch-action: manipulation; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active { background: var(--primary); color: var(--primary-fg); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+
+    .btn-outline {
+      appearance: none; background: var(--secondary); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px;
+      min-height: 34px; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-outline:hover { opacity: 0.9; }
+    .hidden { display: none !important; }
+
+    /* Year bar */
+    .year-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .year-scroll {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    }
+    @media (min-width: 768px) { .year-scroll { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; } }
+    .year-btn {
+      appearance: none; flex-shrink: 0; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      border-radius: 8px; font: inherit; font-size: 12px; font-weight: 500; padding: 7px 11px; min-height: 36px;
+      cursor: pointer; touch-action: manipulation; font-variant-numeric: tabular-nums; transition: all 0.15s ease;
+    }
+    .year-btn:hover { background: var(--secondary); }
+    .year-btn.active { background: var(--primary); color: var(--primary-fg); border-color: transparent; font-weight: 700; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 960px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.2; }
+    @media (min-width: 768px) { .kpi-value { font-size: 24px; } }
+    .kpi-accent { color: var(--accent); }
+    .kpi-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 3px; }
+
+    /* Main 2-column grid */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: 1fr 1fr; gap: 16px; } }
+    .right-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Map */
+    .map-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .legend-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .legend-bar { width: 92px; height: 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .map-stage { position: relative; width: 100%; display: flex; justify-content: center; }
+    #iwate-map { width: 100%; max-width: 490px; height: auto; display: block; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .map-path { transition: fill 0.2s ease, fill-opacity 0.16s ease; cursor: pointer; }
+    .region-outline { pointer-events: none; }
+    .map-label { pointer-events: none; user-select: none; }
+    .map-footer {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted);
+    }
+
+    /* Mobile / Touch Selected Banner */
+    .selected-banner {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--secondary);
+      border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Desktop Tooltip */
+    .tooltip {
+      position: fixed; z-index: 60; pointer-events: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); padding: 11px 13px; font-size: 12px; min-width: 215px;
+    }
+    .tt-title { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+    .tt-sub { color: var(--muted); margin-bottom: 8px; }
+    .tt-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tt-sep { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th.num, td.num { text-align: right; }
+    td { padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tr.clickable { cursor: pointer; transition: background 0.12s ease; }
+    tr.clickable:hover { background: var(--secondary); }
+    tr.selected-row { background: var(--secondary); font-weight: 700; }
+    tr.total-row td { border-top: 2px solid var(--border); border-bottom: none; font-weight: 800; padding-top: 10px; }
+    .dot-b { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+    .share-cell { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .share-track { width: 44px; height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .share-fill { height: 100%; border-radius: 999px; }
+    .cell-sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+    /* Trend chart */
+    .trend-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .trend-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+    .bar-group { cursor: pointer; transition: opacity 0.15s ease; }
+    .bar-group:hover { opacity: 0.85; }
+    .notes { font-size: 11.5px; color: var(--muted); margin: 12px 0 0; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="meta-line">
+          <span class="dot-live"></span>
+          <span>岩手県公式HP「公売情報」 県有林産物（立木）公売結果</span>
+          <span>・</span>
+          <span id="hdr-range"></span>
+          <span>・</span>
+          <span id="hdr-updated"></span>
+        </div>
+        <h1>岩手県 振興局別 公売結果マップ</h1>
+      </div>
+      <div class="controls-row">
+        <div class="seg-group" role="group" aria-label="区域粒度">
+          <button id="btn-mode-bureau" class="seg-btn">4 広域振興局別</button>
+          <button id="btn-mode-sub" class="seg-btn">11 林務管内別</button>
+        </div>
+        <div class="seg-group" role="group" aria-label="色分け指標">
+          <button id="btn-metric-amount" class="seg-btn">落札額</button>
+          <button id="btn-metric-area" class="seg-btn">面積(ha)</button>
+          <button id="btn-metric-count" class="seg-btn">件数</button>
+        </div>
+        <button id="btn-theme" class="btn-outline" title="ライト／ダーク切替" aria-label="テーマ切替">🌗</button>
+      </div>
+    </header>
+
+    <!-- Fiscal Year Selector -->
+    <section class="card">
+      <div class="year-header">
+        <div>
+          <span style="font-size:12.5px;font-weight:700;color:var(--muted);">表示年度を選択</span>
+          <span id="year-note" style="font-size:12px;color:var(--muted);margin-left:6px;"></span>
+        </div>
+        <div class="controls-row">
+          <button id="btn-clear-region" class="btn-outline hidden">✕ 全県表示に戻す</button>
+          <button id="btn-play" class="btn-outline">
+            <span id="play-icon">▶</span>
+            <span id="play-label">年度推移を再生</span>
+          </button>
+        </div>
+      </div>
+      <div id="year-buttons" class="year-scroll"></div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label" id="kpi-scope-label">岩手県全体 落札件数</div>
+        <div class="kpi-value" id="kpi-count">-</div>
+        <div class="kpi-sub" id="kpi-count-sub"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">落札面積合計</div>
+        <div class="kpi-value" id="kpi-area">-</div>
+        <div class="kpi-sub" id="kpi-area-sub"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">落札額合計（税抜）</div>
+        <div class="kpi-value kpi-accent" id="kpi-amount">-</div>
+        <div class="kpi-sub" id="kpi-amount-sub"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">1haあたり平均落札額</div>
+        <div class="kpi-value" id="kpi-unit">-</div>
+        <div class="kpi-sub" id="kpi-unit-sub"></div>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <section class="main-grid">
+      <!-- Map Card -->
+      <div class="card">
+        <div class="map-top">
+          <div>
+            <h2 id="map-title">4 広域振興局別マップ</h2>
+            <p class="sub-text">地域をタップ／クリックすると詳細と年度推移を絞り込めます</p>
+          </div>
+          <div class="legend-wrap">
+            <span id="legend-min">0</span>
+            <div id="legend-bar" class="legend-bar"></div>
+            <span id="legend-max">-</span>
+          </div>
+        </div>
+        <div class="map-stage">
+          <svg id="iwate-map" viewBox="0 0 460 600" role="img" aria-label="岩手県振興局別公売結果マップ"></svg>
+          <div id="map-tooltip" class="tooltip hidden">
+            <div class="tt-title" id="tt-region"></div>
+            <div class="tt-sub" id="tt-muni"></div>
+            <div class="tt-row"><span style="color:var(--muted);">落札件数</span><strong id="tt-count"></strong></div>
+            <div class="tt-row"><span style="color:var(--muted);">面積</span><strong id="tt-area"></strong></div>
+            <div class="tt-row"><span style="color:var(--muted);">落札額</span><strong class="kpi-accent" id="tt-amount"></strong></div>
+            <div class="tt-row tt-sep"><span style="color:var(--muted);">ha単価</span><span id="tt-unit"></span></div>
+          </div>
+        </div>
+        <div id="selected-banner" class="selected-banner hidden"></div>
+        <div class="map-footer">
+          <span>地図境界：国土数値情報（N03）岩手県33市町村</span>
+          <span id="latest-note-footer"></span>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-stack">
+        <!-- Region Breakdown -->
+        <div class="card">
+          <div class="year-header" style="margin-bottom:6px;">
+            <h2 id="breakdown-title">広域振興局別 内訳</h2>
+            <span id="breakdown-year-badge" class="sub-text" style="margin:0;"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>振興局 / 管内</th>
+                  <th class="num">件数</th>
+                  <th class="num">面積(ha)</th>
+                  <th class="num">落札額(円)</th>
+                  <th class="num">構成比</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Trend Chart -->
+        <div class="card">
+          <div class="trend-head">
+            <div>
+              <h2 id="trend-title">年度別推移</h2>
+              <p class="sub-text">棒をタップ／クリックすると該当年度の地図に切り替わります</p>
+            </div>
+            <div id="trend-legend" class="trend-legend"></div>
+          </div>
+          <div class="table-wrap">
+            <svg id="trend-chart" viewBox="0 0 560 225" style="width:100%;min-width:410px;height:auto;display:block;"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Year x Bureau Matrix -->
+    <section class="card">
+      <div style="margin-bottom:8px;">
+        <h2>年度別 × 広域振興局別 公売結果一覧</h2>
+        <p class="sub-text">各セルに「落札額（万円）／ 件数・面積(ha)」を表示。行をタップすると地図に反映されます</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>年度</th>
+              <th class="num">盛岡広域振興局</th>
+              <th class="num">県南広域振興局</th>
+              <th class="num">沿岸広域振興局</th>
+              <th class="num">県北広域振興局</th>
+              <th class="num">全県合計</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody"></tbody>
+        </table>
+      </div>
+      <p class="notes">
+        出典：<a href="https://www.pref.iwate.jp/sangyoukoyou/ringyou/kenyuurin/koubai/index.html" target="_blank" rel="noopener" style="color:var(--primary);">岩手県公式HP「公売情報（県有林産物）」</a>。<br />
+        注記：①全年度で基準を統一するため、結果が「落（落札）」の物件のみを集計しています（不落・応札なしは除外）。②落札額は税抜額です。③毎月15日 9:00（JST）にGitHub Actionsが岩手県HPの更新を自動確認し、新規データがあれば本ページを自動更新します。
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const MAP_DATA = {"viewBox": "0 0 460 600", "width": 460, "height": 600, "municipalities": [{"code": "03201", "name": "盛岡市", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M248,208 248,216 245,219 243,217 237,219 230,217 229,219 223,218 220,223 218,223 215,219 211,221 211,217 213,215 209,212 208,204 206,201 201,200 200,202 195,200 194,201 192,199 188,200 185,192 178,193 181,201 176,202 172,207 164,208 167,220 171,220 172,226 176,226 178,227 176,232 180,232 180,234 180,245 171,245 168,250 170,251 165,253 164,259 159,259 157,257 156,258 159,260 160,266 151,270 146,266 142,270 142,272 143,273 138,278 141,279 143,284 149,282 149,280 151,282 151,284 156,288 164,289 172,283 177,289 184,289 188,301 189,299 197,298 207,306 210,297 217,306 215,309 220,308 222,310 227,310 232,308 240,307 244,312 247,311 247,305 238,296 225,290 223,286 230,278 236,276 242,270 242,266 238,264 239,261 238,257 240,255 239,252 242,248 245,249 252,245 258,246 262,237 264,236 264,232 270,232 271,230 265,216 266,208 261,207 259,210 257,210 252,207Z", "cx": 206.4, "cy": 252.2}, {"code": "03202", "name": "宮古市", "bureau": "沿岸広域振興局", "suboffice": "宮古", "d": "M244,312 247,315 253,313 263,314 265,320 272,325 278,324 288,333 289,336 292,336 292,339 297,343 298,346 303,348 305,347 310,352 320,350 315,339 317,331 324,329 325,324 328,319 344,315 349,316 358,312 365,317 376,315 383,318 386,326 388,326 392,332 396,331 399,323 402,322 405,325 404,322 407,321 409,317 407,312 405,313 405,308 399,309 397,306 398,303 397,298 398,296 396,294 397,282 394,283 380,304 377,304 377,301 381,296 381,292 383,291 382,289 383,288 381,287 383,287 383,284 384,286 386,284 385,282 383,282 387,271 382,270 387,263 386,258 383,257 387,256 388,252 391,250 388,249 388,245 391,243 386,238 387,235 386,230 388,228 387,224 385,224 381,227 376,228 374,231 368,231 367,235 362,237 367,241 362,249 353,252 352,255 349,254 347,257 343,257 340,261 333,255 329,257 324,250 320,252 315,250 310,253 304,249 298,249 296,249 295,256 291,257 290,264 285,264 281,261 277,266 264,265 257,273 248,275 246,275 242,270 236,276 230,278 223,286 225,290 238,296 247,305 248,310Z", "cx": 321.2, "cy": 290.1}, {"code": "03211", "name": "釜石市", "bureau": "沿岸広域振興局", "suboffice": "釜石（沿岸本局）", "d": "M386,395 384,396 386,397ZM370,436 369,435 363,436 360,433 357,433 358,431 357,428 363,431 362,427 366,429 372,425 371,423 377,424 379,422 376,416 383,414 375,415 374,417 372,415 370,418 368,415 363,415 366,412 362,406 371,409 373,407 371,404 372,402 362,397 367,395 369,396 371,394 375,395 377,392 383,393 389,381 384,385 379,384 376,388 371,387 368,390 364,387 365,385 369,383 365,381 361,383 353,379 350,376 343,374 338,375 338,372 334,368 327,368 325,361 320,363 313,361 307,363 308,366 305,368 305,372 304,374 303,380 306,388 305,391 314,393 310,399 315,406 314,408 316,409 318,419 315,424 319,424 326,438 336,436 345,438 347,437 361,441Z", "cx": 339.5, "cy": 401.7}, {"code": "03482", "name": "山田町", "bureau": "沿岸広域振興局", "suboffice": "宮古", "d": "M327,323 335,328 344,339 344,343 350,346 355,353 357,358 360,360 363,365 373,363 378,365 384,356 387,359 386,362 392,361 393,356 398,360 401,357 400,350 402,349 405,342 403,338 399,338 393,344 392,350 389,348 385,352 383,349 381,349 379,340 385,338 388,338 393,340 393,339 394,333 388,326 386,326 383,318 375,315 365,317 358,312 349,316 344,315 328,319ZM390,363 389,365Z", "cx": 366.9, "cy": 337.4}, {"code": "03483", "name": "岩泉町", "bureau": "沿岸広域振興局", "suboffice": "岩泉", "d": "M242,270 246,275 248,275 257,273 264,265 277,266 281,261 285,264 290,264 291,257 295,256 296,249 298,249 304,249 310,253 315,250 320,252 324,250 329,257 333,255 340,261 343,257 347,257 349,254 352,255 353,252 362,249 367,241 362,237 367,235 368,231 374,231 376,228 384,226 386,221 384,217 385,213 383,207 380,206 376,208 369,214 364,216 360,211 362,214 360,215 351,211 348,207 347,201 344,202 343,204 341,202 335,204 333,202 336,191 336,186 340,176 339,169 343,164 330,161 329,159 321,166 318,164 316,166 313,163 304,166 295,160 289,161 282,154 273,154 272,158 277,162 287,183 284,190 279,192 281,197 278,201 269,198 265,201 262,200 260,203 261,207 266,208 265,216 271,230 270,232 264,232 264,236 262,237 258,246 252,245 248,248 242,247 240,249 239,252 240,253 238,264 242,266Z", "cx": 308.9, "cy": 218.5}, {"code": "03203", "name": "大船渡市", "bureau": "沿岸広域振興局", "suboffice": "大船渡", "d": "M322,429 309,438 302,438 300,440 301,443 298,445 297,451 294,456 296,459 297,468 303,477 307,473 311,474 309,477 310,482 317,498 318,500 318,497 319,496 325,500 326,497 323,491 321,489 319,490 317,488 321,482 321,474 322,472 325,475 323,478 325,478 323,481 325,483 323,485 324,486 322,486 323,488 326,487 330,489 332,484 336,486 339,481 340,488 353,486 352,483 344,479 343,477 356,476 359,475 358,472 346,471 346,468 342,466 344,464 343,459 345,458 349,462 355,462 356,464 360,465 360,468 363,464 370,461 365,456 359,458 358,453 349,448 353,444 362,445 371,436 361,441 347,437 345,438 336,436 327,439 323,434Z", "cx": 327.4, "cy": 460.6}, {"code": "03484", "name": "田野畑村", "bureau": "沿岸広域振興局", "suboffice": "岩泉", "d": "M380,206 375,191 377,187 380,187 381,185 380,184 378,172 374,174 372,177 366,177 359,182 358,176 349,178 339,177 336,186 336,191 333,202 334,204 341,202 343,204 344,202 347,201 348,207 351,211 360,215 362,214 360,211 364,216 369,214Z", "cx": 358.4, "cy": 193.7}, {"code": "03485", "name": "普代村", "bureau": "県北広域振興局", "suboffice": "久慈（県北本局）", "d": "M340,177 349,178 358,176 359,182 366,177 372,177 374,174 377,173 374,166 367,166 360,154 354,151 350,156 349,162 339,168Z", "cx": 356.8, "cy": 168.2}, {"code": "03205", "name": "花巻市", "bureau": "県南広域振興局", "suboffice": "花巻", "d": "M215,309 213,311 214,313 211,317 212,322 210,326 213,329 209,338 205,338 204,335 197,337 192,336 181,331 181,329 166,330 163,327 160,328 158,323 156,325 153,323 145,324 142,323 140,320 132,317 128,322 119,318 112,321 109,326 111,329 108,332 109,335 111,341 115,343 113,348 116,355 114,363 117,376 122,378 132,379 137,382 149,385 154,389 153,383 156,382 159,378 162,377 168,381 178,381 181,380 179,374 181,374 181,378 185,376 183,378 187,383 186,389 184,392 187,391 192,395 195,394 198,396 201,393 213,392 216,401 215,405 221,403 223,408 229,411 231,408 232,403 226,398 227,393 220,386 221,383 222,383 221,379 217,380 214,377 215,370 218,367 217,364 220,360 226,359 231,355 236,354 237,350 249,343 248,335 252,326 258,322 263,322 262,313 247,314 240,307 232,308 227,310 222,310 220,308Z", "cx": 180.9, "cy": 351.3}, {"code": "03206", "name": "北上市", "bureau": "県南広域振興局", "suboffice": "花巻", "d": "M110,339 105,346 106,348 104,352 101,354 99,352 95,355 95,357 93,359 95,364 100,367 100,371 103,373 103,376 107,379 107,385 112,393 112,396 111,397 113,403 110,409 108,410 108,413 111,418 102,427 103,438 109,438 114,433 118,432 122,422 125,420 138,418 147,412 149,414 149,412 152,411 153,412 152,414 157,414 157,417 162,421 175,417 174,414 177,412 179,413 182,408 186,406 195,410 203,407 198,400 198,394 193,395 187,391 184,392 186,389 187,383 183,378 185,376 181,378 181,374 179,374 181,380 178,381 168,381 162,377 159,378 156,382 153,383 154,389 149,385 137,382 132,379 122,378 118,376 114,363 116,355 113,348 115,343 111,341Z", "cx": 140.7, "cy": 395.1}, {"code": "03207", "name": "久慈市", "bureau": "県北広域振興局", "suboffice": "久慈（県北本局）", "d": "M329,159 330,154 325,150 324,145 325,139 333,132 336,133 338,130 344,131 345,125 356,126 359,122 353,114 339,107 338,105 340,107 341,105 340,103 342,99 343,100 345,97 348,97 344,80 339,73 337,72 335,74 332,80 324,79 321,88 322,90 309,91 311,98 301,99 295,98 286,93 283,94 277,93 273,95 270,93 269,97 266,97 265,101 262,102 263,105 260,107 261,111 258,120 254,125 256,134 260,136 261,141 264,144 268,142 271,145 272,153 282,154 289,161 295,160 304,166 313,163 316,166 318,164 321,166Z", "cx": 304.5, "cy": 122.1}, {"code": "03208", "name": "遠野市", "bureau": "県南広域振興局", "suboffice": "遠野", "d": "M262,313 263,322 258,322 252,326 248,335 249,343 237,350 236,354 231,355 226,359 220,360 214,373 214,377 216,380 221,379 222,383 221,383 220,386 227,393 226,398 232,403 231,408 229,411 235,415 235,418 241,429 240,430 249,433 250,430 254,430 259,427 259,419 264,417 265,419 269,415 275,416 280,411 283,411 288,416 291,413 297,415 299,413 304,416 305,414 314,408 315,406 310,399 314,393 305,391 306,388 303,380 304,374 305,372 305,368 308,366 307,363 313,361 317,363 323,362 327,359 320,356 320,350 310,352 305,347 303,348 299,347 292,339 292,336 289,336 288,333 278,324 272,325 265,320Z", "cx": 266.8, "cy": 376.5}, {"code": "03209", "name": "一関市", "bureau": "県南広域振興局", "suboffice": "一関", "d": "M255,462 249,460 243,461 241,457 241,451 238,450 238,445 236,443 234,446 228,447 228,453 224,450 221,452 215,452 215,462 218,468 208,465 204,469 203,469 199,475 191,479 191,482 189,483 190,485 185,487 183,490 187,496 185,500 180,501 178,503 174,503 171,506 172,509 166,512 166,506 157,508 155,507 154,509 153,507 143,504 140,500 136,499 135,497 120,498 118,491 112,479 107,482 105,480 99,489 96,488 91,491 85,489 83,493 79,495 79,500 82,505 82,509 94,507 109,519 116,519 118,523 121,522 129,526 135,536 144,533 144,534 146,534 150,536 152,534 158,535 162,532 166,536 174,536 176,543 170,549 165,549 165,553 170,553 170,556 175,557 174,565 181,568 184,566 188,568 191,571 193,578 197,578 198,577 196,576 198,575 203,574 204,569 207,562 215,563 216,555 218,553 223,559 228,557 232,558 234,562 238,561 239,564 243,565 242,571 243,571 245,570 245,568 249,566 247,557 253,557 254,556 252,549 256,543 253,540 252,536 262,524 261,517 263,510 259,501 256,499 258,492 254,483 256,479 259,477 260,471Z", "cx": 196.5, "cy": 513.5}, {"code": "03210", "name": "陸前高田市", "bureau": "沿岸広域振興局", "suboffice": "大船渡", "d": "M296,459 289,463 285,459 279,459 278,463 276,464 272,461 271,464 268,459 263,460 258,455 256,455 255,465 260,471 259,477 255,481 258,492 256,499 260,503 262,496 267,495 269,495 270,498 281,497 283,500 291,500 297,505 297,499 295,498 297,497 297,495 300,493 307,494 310,497 307,499 307,503 312,507 312,513 316,516 318,512 322,511 321,508 318,506 315,507 314,505 317,501 319,502 312,489 309,477 311,474 307,473 303,477 297,468Z", "cx": 283.8, "cy": 482.2}, {"code": "03213", "name": "二戸市", "bureau": "県北広域振興局", "suboffice": "二戸", "d": "M227,61 226,58 223,56 223,51 218,47 213,50 212,54 209,56 205,55 204,57 196,62 194,66 188,69 182,68 174,71 164,78 166,84 165,86 158,87 154,91 149,92 145,95 147,110 145,114 148,118 154,123 165,124 171,138 180,139 180,135 184,131 187,127 185,116 187,111 187,107 191,105 193,102 195,104 200,98 204,96 207,87 209,89 213,87 214,90 220,91 227,96 236,92 230,71 228,71Z", "cx": 188.0, "cy": 91.3}, {"code": "03214", "name": "八幡平市", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M178,193 174,187 171,186 172,183 176,179 171,171 170,161 171,156 176,152 176,146 179,141 176,138 171,138 165,124 154,123 148,118 145,114 147,101 145,97 134,97 127,88 125,89 124,95 115,96 111,104 112,106 103,113 106,117 109,118 105,126 106,131 109,132 107,138 100,145 102,155 100,177 100,183 103,184 102,194 106,198 108,210 113,219 123,221 130,217 133,220 139,220 139,217 147,214 153,212 159,214 160,210 172,207 176,202 181,201Z", "cx": 136.5, "cy": 161.2}, {"code": "03215", "name": "奥州市", "bureau": "県南広域振興局", "suboffice": "奥州（県南本局）", "d": "M198,396 198,400 203,407 195,410 186,406 182,408 179,413 177,412 174,414 175,417 165,420 171,424 170,431 175,433 166,436 161,442 150,448 146,452 138,452 118,440 114,440 111,436 107,439 102,438 97,442 95,439 91,437 87,438 84,442 82,441 76,450 81,455 77,457 79,460 77,468 81,470 83,469 89,470 88,476 91,477 87,482 87,486 85,489 91,491 96,488 99,489 105,480 107,482 112,479 118,491 119,497 122,499 134,496 136,499 140,500 150,495 167,494 165,486 171,491 173,489 179,491 184,489 185,487 190,485 189,483 191,482 191,479 199,475 202,469 204,469 206,466 218,468 215,462 215,452 221,452 224,450 228,453 228,447 234,446 236,440 237,436 233,434 241,429 235,418 234,414 225,409 221,403 215,405 216,401 213,392 201,393Z", "cx": 162.6, "cy": 453.3}, {"code": "03216", "name": "滝沢市", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M164,208 160,210 159,214 153,212 139,217 139,222 141,226 140,242 144,246 143,261 145,265 148,265 146,266 151,270 160,266 159,260 156,257 159,259 164,259 165,253 170,251 168,250 171,245 180,245 180,234 180,232 176,232 178,227 176,226 172,226 171,220 167,220Z", "cx": 157.0, "cy": 237.5}, {"code": "03301", "name": "雫石町", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M146,266 148,266 145,265 143,261 144,246 140,242 141,226 139,220 133,220 130,217 123,221 113,219 108,210 102,213 97,210 97,208 95,206 92,209 88,208 85,211 85,227 89,229 94,230 99,233 101,237 90,249 89,252 82,256 87,264 91,264 91,268 94,271 94,283 87,299 90,303 98,302 103,306 102,309 108,320 106,323 109,326 112,321 119,318 128,322 132,317 130,315 129,311 131,306 142,309 148,306 149,302 154,304 154,300 151,295 153,292 150,290 150,288 153,286 151,284 151,282 148,279 149,282 143,284 141,279 138,278 143,273 142,272 142,270Z", "cx": 116.9, "cy": 265.7}, {"code": "03302", "name": "葛巻町", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M261,207 260,203 262,200 265,201 269,198 277,201 279,199 281,197 279,192 284,190 287,183 286,178 278,166 277,162 272,158 271,145 268,142 264,144 261,141 260,136 256,134 255,131 250,135 246,134 243,134 241,129 236,125 239,120 231,119 221,125 222,127 226,127 223,133 224,138 230,147 224,151 222,150 217,152 212,150 211,153 214,156 211,159 216,166 216,173 224,178 233,179 234,181 233,187 240,197 239,201 241,203 240,205 246,207 252,207 257,210 259,210Z", "cx": 249.3, "cy": 166.9}, {"code": "03303", "name": "岩手町", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M248,208 240,205 241,203 239,201 240,197 233,187 234,181 233,179 224,178 216,173 214,162 208,155 202,155 200,151 196,150 186,149 180,143 178,143 176,152 171,156 170,161 171,171 176,179 172,183 171,187 174,187 178,193 180,192 186,193 188,200 192,199 194,201 196,200 200,202 201,200 206,201 208,204 209,212 213,215 211,217 211,221 215,219 218,223 220,223 223,218 229,219 230,217 237,219 243,217 245,219 248,216Z", "cx": 205.6, "cy": 184.3}, {"code": "03321", "name": "紫波町", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M188,301 188,303 182,307 181,304 181,307 177,305 173,307 175,308 172,309 173,308 170,306 170,304 164,306 162,301 156,299 154,304 149,302 148,306 146,308 141,309 131,306 129,311 130,315 133,319 140,320 143,324 153,323 156,325 158,323 160,328 163,327 166,330 181,329 181,331 192,336 197,337 204,335 205,338 209,338 213,329 210,326 212,322 211,317 214,313 213,311 216,307 216,304 210,297 207,306 197,298 189,299Z", "cx": 178.7, "cy": 316.5}, {"code": "03322", "name": "矢巾町", "bureau": "盛岡広域振興局", "suboffice": "盛岡", "d": "M153,286 150,288 153,292 151,295 154,300 157,299 159,301 162,301 163,306 167,306 170,304 170,306 172,307 172,309 174,309 176,307 173,307 175,305 181,307 181,304 182,307 188,303 187,296 184,293 184,289 177,289 172,283 164,289 156,288Z", "cx": 170.0, "cy": 295.9}, {"code": "03366", "name": "西和賀町", "bureau": "県南広域振興局", "suboffice": "花巻", "d": "M109,327 106,323 108,320 102,309 103,306 98,302 90,303 87,299 84,298 83,303 79,304 77,309 71,311 70,314 73,317 74,320 73,325 69,326 69,331 67,333 69,339 59,346 57,349 60,353 59,357 58,359 53,360 54,364 51,368 58,370 57,375 61,379 60,382 64,383 65,386 62,391 62,398 68,399 68,407 76,410 86,418 85,422 81,423 79,426 80,431 88,434 90,437 95,439 97,442 103,438 102,427 110,420 111,417 108,413 108,410 110,409 113,403 111,397 112,396 112,393 107,385 107,379 103,376 103,373 100,371 100,367 95,364 93,359 95,357 95,355 99,352 101,354 106,349 105,346 110,339 108,332 111,329Z", "cx": 86.1, "cy": 368.0}, {"code": "03381", "name": "金ケ崎町", "bureau": "県南広域振興局", "suboffice": "奥州（県南本局）", "d": "M111,436 114,440 118,440 135,450 144,453 146,452 150,448 161,442 166,436 175,433 170,431 171,423 160,420 157,417 158,415 152,414 153,412 152,411 149,412 149,414 147,412 138,418 125,420 122,422 119,432 114,433Z", "cx": 143.3, "cy": 432.2}, {"code": "03402", "name": "平泉町", "bureau": "県南広域振興局", "suboffice": "一関", "d": "M183,490 179,491 173,489 171,491 165,486 167,494 150,495 140,500 143,504 153,507 154,509 155,507 157,508 166,506 166,512 172,509 171,506 174,503 178,503 180,501 185,500 187,496Z", "cx": 164.9, "cy": 499.2}, {"code": "03441", "name": "住田町", "bureau": "沿岸広域振興局", "suboffice": "大船渡", "d": "M314,408 305,414 304,416 299,413 297,415 291,413 288,416 284,411 280,411 275,416 270,415 265,419 264,417 259,419 259,427 254,430 250,430 250,433 241,430 234,433 233,434 237,436 235,442 238,445 238,450 241,451 242,460 249,460 255,462 256,455 258,454 263,460 268,459 271,464 272,461 276,464 278,463 279,459 285,459 289,463 296,459 294,456 297,451 298,445 301,443 300,440 302,438 309,438 322,429 319,424 315,424 318,419 316,409Z", "cx": 277.2, "cy": 436.8}, {"code": "03461", "name": "大槌町", "bureau": "沿岸広域振興局", "suboffice": "釜石（沿岸本局）", "d": "M320,350 320,356 327,359 325,361 327,368 334,368 338,372 338,375 343,374 350,376 353,379 361,383 365,381 369,383 369,379 375,382 380,379 381,375 381,372 377,375 375,370 378,365 373,363 363,365 360,360 357,358 355,353 350,346 344,343 344,339 335,328 327,323 325,324 324,329 318,331 316,335 315,339Z", "cx": 343.5, "cy": 356.5}, {"code": "03501", "name": "軽米町", "bureau": "県北広域振興局", "suboffice": "二戸", "d": "M286,93 285,91 292,89 293,86 293,81 285,77 287,73 284,71 286,67 282,65 286,63 286,58 290,57 292,53 287,51 285,47 274,56 269,54 260,46 250,46 246,51 241,52 239,49 235,57 227,61 228,71 230,71 233,81 240,77 244,77 245,79 249,78 255,90 266,97 269,97 270,92 273,95 277,93 283,94Z", "cx": 261.7, "cy": 69.9}, {"code": "03503", "name": "野田村", "bureau": "県北広域振興局", "suboffice": "久慈（県北本局）", "d": "M343,165 349,162 350,156 354,151 347,142 347,134 351,126 348,125 345,125 344,131 338,130 335,133 333,132 325,139 323,143 325,150 330,154 330,161Z", "cx": 338.8, "cy": 146.6}, {"code": "03506", "name": "九戸村", "bureau": "県北広域振興局", "suboffice": "二戸", "d": "M266,97 255,90 249,78 245,79 244,77 240,77 233,81 237,98 235,106 240,117 236,125 241,129 243,134 246,134 250,135 255,131 254,125 258,120 261,111 260,107 263,106 262,102 265,101Z", "cx": 247.8, "cy": 105.0}, {"code": "03507", "name": "洋野町", "bureau": "県北広域振興局", "suboffice": "久慈（県北本局）", "d": "M339,72 336,66 334,64 333,56 328,52 329,49 322,42 319,33 310,22 304,29 294,32 286,36 285,48 287,51 292,53 290,57 286,58 286,63 282,65 286,67 284,71 287,73 285,77 293,81 293,86 292,89 285,91 286,93 295,98 301,99 311,98 309,91 322,90 321,88 324,79 332,80 335,74Z", "cx": 307.6, "cy": 62.5}, {"code": "03524", "name": "一戸町", "bureau": "県北広域振興局", "suboffice": "二戸", "d": "M178,140 179,143 186,149 196,150 200,151 202,155 208,155 211,159 214,156 211,153 212,150 217,152 222,150 224,151 230,147 224,138 223,133 226,127 222,127 221,125 231,119 239,120 239,118 235,106 237,99 236,92 227,96 220,91 214,90 213,87 209,89 207,87 204,96 200,98 195,104 193,102 191,105 187,107 187,111 185,116 187,127 184,131 180,135 180,139Z", "cx": 209.0, "cy": 122.4}], "bureau_centers": {"盛岡広域振興局": {"x": 168, "y": 230}, "沿岸広域振興局": {"x": 328, "y": 318}, "県北広域振興局": {"x": 268, "y": 98}, "県南広域振興局": {"x": 176, "y": 438}}, "suboffice_centers": {"盛岡": {"x": 175, "y": 226}, "宮古": {"x": 334, "y": 298}, "釜石（沿岸本局）": {"x": 346, "y": 392}, "岩泉": {"x": 316, "y": 212}, "大船渡": {"x": 298, "y": 462}, "久慈（県北本局）": {"x": 314, "y": 110}, "花巻": {"x": 144, "y": 364}, "遠野": {"x": 267, "y": 374}, "一関": {"x": 195, "y": 518}, "二戸": {"x": 212, "y": 96}, "奥州（県南本局）": {"x": 160, "y": 452}}};
+    const AUCTION_DATA = {"updated_at": "2026-12-03", "years": [{"fy": 2016, "code": "H28", "label": "平成28年度", "note": ""}, {"fy": 2017, "code": "H29", "label": "平成29年度", "note": ""}, {"fy": 2018, "code": "H30", "label": "平成30年度", "note": ""}, {"fy": 2019, "code": "R1", "label": "令和元年度", "note": ""}, {"fy": 2020, "code": "R2", "label": "令和2年度", "note": ""}, {"fy": 2021, "code": "R3", "label": "令和3年度", "note": ""}, {"fy": 2022, "code": "R4", "label": "令和4年度", "note": ""}, {"fy": 2023, "code": "R5", "label": "令和5年度", "note": ""}, {"fy": 2024, "code": "R6", "label": "令和6年度", "note": ""}, {"fy": 2025, "code": "R7", "label": "令和7年度", "note": ""}, {"fy": 2026, "code": "R8", "label": "令和8年度", "note": "10月公売分まで"}], "bureaus": ["盛岡広域振興局", "県南広域振興局", "沿岸広域振興局", "県北広域振興局"], "suboffices": [{"name": "盛岡", "bureau": "盛岡広域振興局"}, {"name": "奥州（県南本局）", "bureau": "県南広域振興局"}, {"name": "花巻", "bureau": "県南広域振興局"}, {"name": "遠野", "bureau": "県南広域振興局"}, {"name": "一関", "bureau": "県南広域振興局"}, {"name": "釜石（沿岸本局）", "bureau": "沿岸広域振興局"}, {"name": "大船渡", "bureau": "沿岸広域振興局"}, {"name": "宮古", "bureau": "沿岸広域振興局"}, {"name": "岩泉", "bureau": "沿岸広域振興局"}, {"name": "久慈（県北本局）", "bureau": "県北広域振興局"}, {"name": "二戸", "bureau": "県北広域振興局"}], "by_bureau": {"2016": {"盛岡広域振興局": {"count": 4, "area_ha": 27.35, "amount_yen": 63898400}, "県南広域振興局": {"count": 5, "area_ha": 50.4, "amount_yen": 38880000}, "沿岸広域振興局": {"count": 4, "area_ha": 70.97, "amount_yen": 28255000}, "県北広域振興局": {"count": 4, "area_ha": 46.43, "amount_yen": 63400000}}, "2017": {"盛岡広域振興局": {"count": 7, "area_ha": 75.23, "amount_yen": 115404000}, "県南広域振興局": {"count": 5, "area_ha": 61.46, "amount_yen": 30115000}, "沿岸広域振興局": {"count": 4, "area_ha": 49.26, "amount_yen": 27777000}, "県北広域振興局": {"count": 4, "area_ha": 58.78, "amount_yen": 109140000}}, "2018": {"盛岡広域振興局": {"count": 6, "area_ha": 87.26, "amount_yen": 147110000}, "県南広域振興局": {"count": 8, "area_ha": 103.64, "amount_yen": 85400000}, "沿岸広域振興局": {"count": 5, "area_ha": 55.2, "amount_yen": 20060000}, "県北広域振興局": {"count": 1, "area_ha": 10.13, "amount_yen": 11200000}}, "2019": {"盛岡広域振興局": {"count": 1, "area_ha": 14.42, "amount_yen": 21520000}, "県南広域振興局": {"count": 13, "area_ha": 173.77, "amount_yen": 233490000}, "沿岸広域振興局": {"count": 5, "area_ha": 60.03, "amount_yen": 22920000}, "県北広域振興局": {"count": 5, "area_ha": 84.65, "amount_yen": 80210000}}, "2020": {"盛岡広域振興局": {"count": 4, "area_ha": 42.66, "amount_yen": 56560000}, "県南広域振興局": {"count": 13, "area_ha": 165.82, "amount_yen": 165638000}, "沿岸広域振興局": {"count": 5, "area_ha": 58.88, "amount_yen": 50000000}, "県北広域振興局": {"count": 2, "area_ha": 20.41, "amount_yen": 16098300}}, "2021": {"盛岡広域振興局": {"count": 4, "area_ha": 118.49, "amount_yen": 185030000}, "県南広域振興局": {"count": 18, "area_ha": 259.99, "amount_yen": 366900000}, "沿岸広域振興局": {"count": 9, "area_ha": 105.31, "amount_yen": 79641000}, "県北広域振興局": {"count": 1, "area_ha": 6.14, "amount_yen": 5587400}}, "2022": {"盛岡広域振興局": {"count": 3, "area_ha": 53.55, "amount_yen": 66200000}, "県南広域振興局": {"count": 8, "area_ha": 99.24, "amount_yen": 134224000}, "沿岸広域振興局": {"count": 12, "area_ha": 144.9, "amount_yen": 146469921}, "県北広域振興局": {"count": 3, "area_ha": 42.47, "amount_yen": 49368000}}, "2023": {"盛岡広域振興局": {"count": 3, "area_ha": 68.41, "amount_yen": 142399000}, "県南広域振興局": {"count": 8, "area_ha": 129.34, "amount_yen": 194620000}, "沿岸広域振興局": {"count": 4, "area_ha": 57.44, "amount_yen": 80800000}, "県北広域振興局": {"count": 5, "area_ha": 120.17, "amount_yen": 145278000}}, "2024": {"盛岡広域振興局": {"count": 2, "area_ha": 22.32, "amount_yen": 25250000}, "県南広域振興局": {"count": 9, "area_ha": 110.93, "amount_yen": 151904000}, "沿岸広域振興局": {"count": 14, "area_ha": 154.92, "amount_yen": 110921000}, "県北広域振興局": {"count": 4, "area_ha": 43.43, "amount_yen": 70890000}}, "2025": {"盛岡広域振興局": {"count": 6, "area_ha": 87.12, "amount_yen": 137583289}, "県南広域振興局": {"count": 14, "area_ha": 207.71, "amount_yen": 198910000}, "沿岸広域振興局": {"count": 15, "area_ha": 311.74, "amount_yen": 190389272}, "県北広域振興局": {"count": 1, "area_ha": 14.42, "amount_yen": 25010000}}, "2026": {"盛岡広域振興局": {"count": 5, "area_ha": 91.31, "amount_yen": 129589000}, "県南広域振興局": {"count": 5, "area_ha": 77.08, "amount_yen": 81730000}, "沿岸広域振興局": {"count": 7, "area_ha": 79.19, "amount_yen": 75340000}, "県北広域振興局": {"count": 4, "area_ha": 33.53, "amount_yen": 13357000}}}, "by_suboffice": {"2016": {"盛岡": {"count": 4, "area_ha": 27.35, "amount_yen": 63898400}, "奥州（県南本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "花巻": {"count": 1, "area_ha": 18.84, "amount_yen": 15400000}, "遠野": {"count": 3, "area_ha": 30.0, "amount_yen": 21100000}, "一関": {"count": 1, "area_ha": 1.56, "amount_yen": 2380000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 2, "area_ha": 38.02, "amount_yen": 13150000}, "宮古": {"count": 2, "area_ha": 32.95, "amount_yen": 15105000}, "岩泉": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "久慈（県北本局）": {"count": 3, "area_ha": 36.23, "amount_yen": 54200000}, "二戸": {"count": 1, "area_ha": 10.2, "amount_yen": 9200000}}, "2017": {"盛岡": {"count": 7, "area_ha": 75.23, "amount_yen": 115404000}, "奥州（県南本局）": {"count": 1, "area_ha": 19.67, "amount_yen": 1280000}, "花巻": {"count": 3, "area_ha": 29.17, "amount_yen": 16350000}, "遠野": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "一関": {"count": 1, "area_ha": 12.62, "amount_yen": 12485000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 1, "area_ha": 7.52, "amount_yen": 1700000}, "宮古": {"count": 2, "area_ha": 27.1, "amount_yen": 17001000}, "岩泉": {"count": 1, "area_ha": 14.64, "amount_yen": 9076000}, "久慈（県北本局）": {"count": 3, "area_ha": 46.34, "amount_yen": 88840000}, "二戸": {"count": 1, "area_ha": 12.44, "amount_yen": 20300000}}, "2018": {"盛岡": {"count": 6, "area_ha": 87.26, "amount_yen": 147110000}, "奥州（県南本局）": {"count": 1, "area_ha": 4.84, "amount_yen": 12030000}, "花巻": {"count": 1, "area_ha": 7.67, "amount_yen": 3060000}, "遠野": {"count": 3, "area_ha": 43.17, "amount_yen": 10230000}, "一関": {"count": 3, "area_ha": 47.96, "amount_yen": 60080000}, "釜石（沿岸本局）": {"count": 1, "area_ha": 13.23, "amount_yen": 5200000}, "大船渡": {"count": 4, "area_ha": 41.97, "amount_yen": 14860000}, "宮古": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "岩泉": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "久慈（県北本局）": {"count": 1, "area_ha": 10.13, "amount_yen": 11200000}, "二戸": {"count": 0, "area_ha": 0.0, "amount_yen": 0}}, "2019": {"盛岡": {"count": 1, "area_ha": 14.42, "amount_yen": 21520000}, "奥州（県南本局）": {"count": 1, "area_ha": 9.61, "amount_yen": 11050000}, "花巻": {"count": 7, "area_ha": 76.18, "amount_yen": 51650000}, "遠野": {"count": 2, "area_ha": 29.69, "amount_yen": 5800000}, "一関": {"count": 3, "area_ha": 58.29, "amount_yen": 164990000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "宮古": {"count": 3, "area_ha": 31.28, "amount_yen": 7420000}, "岩泉": {"count": 2, "area_ha": 28.75, "amount_yen": 15500000}, "久慈（県北本局）": {"count": 4, "area_ha": 67.52, "amount_yen": 73830000}, "二戸": {"count": 1, "area_ha": 17.13, "amount_yen": 6380000}}, "2020": {"盛岡": {"count": 4, "area_ha": 42.66, "amount_yen": 56560000}, "奥州（県南本局）": {"count": 4, "area_ha": 51.53, "amount_yen": 53320000}, "花巻": {"count": 3, "area_ha": 28.7, "amount_yen": 24800000}, "遠野": {"count": 2, "area_ha": 37.33, "amount_yen": 32900000}, "一関": {"count": 4, "area_ha": 48.26, "amount_yen": 54618000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 3, "area_ha": 31.08, "amount_yen": 21400000}, "宮古": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "岩泉": {"count": 2, "area_ha": 27.8, "amount_yen": 28600000}, "久慈（県北本局）": {"count": 2, "area_ha": 20.41, "amount_yen": 16098300}, "二戸": {"count": 0, "area_ha": 0.0, "amount_yen": 0}}, "2021": {"盛岡": {"count": 4, "area_ha": 118.49, "amount_yen": 185030000}, "奥州（県南本局）": {"count": 4, "area_ha": 48.77, "amount_yen": 108520000}, "花巻": {"count": 6, "area_ha": 76.0, "amount_yen": 111760000}, "遠野": {"count": 5, "area_ha": 100.89, "amount_yen": 78800000}, "一関": {"count": 3, "area_ha": 34.33, "amount_yen": 67820000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 1, "area_ha": 7.5, "amount_yen": 8600000}, "宮古": {"count": 3, "area_ha": 49.57, "amount_yen": 12020000}, "岩泉": {"count": 5, "area_ha": 48.24, "amount_yen": 59021000}, "久慈（県北本局）": {"count": 1, "area_ha": 6.14, "amount_yen": 5587400}, "二戸": {"count": 0, "area_ha": 0.0, "amount_yen": 0}}, "2022": {"盛岡": {"count": 3, "area_ha": 53.55, "amount_yen": 66200000}, "奥州（県南本局）": {"count": 2, "area_ha": 18.53, "amount_yen": 42650000}, "花巻": {"count": 3, "area_ha": 37.79, "amount_yen": 46500000}, "遠野": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "一関": {"count": 3, "area_ha": 42.92, "amount_yen": 45074000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 2, "area_ha": 19.42, "amount_yen": 14500000}, "宮古": {"count": 4, "area_ha": 52.32, "amount_yen": 55550000}, "岩泉": {"count": 6, "area_ha": 73.16, "amount_yen": 76419921}, "久慈（県北本局）": {"count": 3, "area_ha": 42.47, "amount_yen": 49368000}, "二戸": {"count": 0, "area_ha": 0.0, "amount_yen": 0}}, "2023": {"盛岡": {"count": 3, "area_ha": 68.41, "amount_yen": 142399000}, "奥州（県南本局）": {"count": 1, "area_ha": 15.14, "amount_yen": 23000000}, "花巻": {"count": 3, "area_ha": 46.26, "amount_yen": 82800000}, "遠野": {"count": 2, "area_ha": 39.02, "amount_yen": 39750000}, "一関": {"count": 2, "area_ha": 28.92, "amount_yen": 49070000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 2, "area_ha": 34.71, "amount_yen": 58500000}, "宮古": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "岩泉": {"count": 2, "area_ha": 22.73, "amount_yen": 22300000}, "久慈（県北本局）": {"count": 3, "area_ha": 59.65, "amount_yen": 90058000}, "二戸": {"count": 2, "area_ha": 60.52, "amount_yen": 55220000}}, "2024": {"盛岡": {"count": 2, "area_ha": 22.32, "amount_yen": 25250000}, "奥州（県南本局）": {"count": 2, "area_ha": 19.8, "amount_yen": 15424000}, "花巻": {"count": 2, "area_ha": 23.69, "amount_yen": 49100000}, "遠野": {"count": 1, "area_ha": 18.73, "amount_yen": 38560000}, "一関": {"count": 4, "area_ha": 48.71, "amount_yen": 48820000}, "釜石（沿岸本局）": {"count": 1, "area_ha": 9.37, "amount_yen": 8500000}, "大船渡": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "宮古": {"count": 4, "area_ha": 55.76, "amount_yen": 13500000}, "岩泉": {"count": 9, "area_ha": 89.79, "amount_yen": 88921000}, "久慈（県北本局）": {"count": 3, "area_ha": 34.19, "amount_yen": 53390000}, "二戸": {"count": 1, "area_ha": 9.24, "amount_yen": 17500000}}, "2025": {"盛岡": {"count": 6, "area_ha": 87.12, "amount_yen": 137583289}, "奥州（県南本局）": {"count": 3, "area_ha": 37.09, "amount_yen": 28900000}, "花巻": {"count": 5, "area_ha": 74.97, "amount_yen": 58860000}, "遠野": {"count": 2, "area_ha": 37.87, "amount_yen": 42750000}, "一関": {"count": 4, "area_ha": 57.78, "amount_yen": 68400000}, "釜石（沿岸本局）": {"count": 1, "area_ha": 15.11, "amount_yen": 22727272}, "大船渡": {"count": 1, "area_ha": 19.85, "amount_yen": 8000000}, "宮古": {"count": 5, "area_ha": 68.13, "amount_yen": 22270000}, "岩泉": {"count": 8, "area_ha": 208.65, "amount_yen": 137392000}, "久慈（県北本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "二戸": {"count": 1, "area_ha": 14.42, "amount_yen": 25010000}}, "2026": {"盛岡": {"count": 5, "area_ha": 91.31, "amount_yen": 129589000}, "奥州（県南本局）": {"count": 1, "area_ha": 12.03, "amount_yen": 10430000}, "花巻": {"count": 3, "area_ha": 54.4, "amount_yen": 50500000}, "遠野": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "一関": {"count": 1, "area_ha": 10.65, "amount_yen": 20800000}, "釜石（沿岸本局）": {"count": 0, "area_ha": 0.0, "amount_yen": 0}, "大船渡": {"count": 2, "area_ha": 39.01, "amount_yen": 30000000}, "宮古": {"count": 3, "area_ha": 26.32, "amount_yen": 11950000}, "岩泉": {"count": 2, "area_ha": 13.86, "amount_yen": 33390000}, "久慈（県北本局）": {"count": 4, "area_ha": 33.53, "amount_yen": 13357000}, "二戸": {"count": 0, "area_ha": 0.0, "amount_yen": 0}}}};
+
+    const BUREAU_COLORS = {
+      "盛岡広域振興局": "#10b981",
+      "県南広域振興局": "#3b82f6",
+      "沿岸広域振興局": "#06b6d4",
+      "県北広域振興局": "#f59e0b"
+    };
+
+    // Init theme from OS preference
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.classList.add("dark");
+    }
+
+    const state = {
+      year: "ALL",
+      mode: "bureau",
+      metric: "amount",
+      selectedRegion: null,
+      hoveredRegion: null,
+      playing: false,
+      playTimer: null
+    };
+
+    const fmtInt = n => Math.round(n).toLocaleString("ja-JP");
+    const fmtArea = a => a.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtAreaShort = a => a.toLocaleString("ja-JP", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    function fmtYenShort(yen) {
+      if (yen === 0) return "0円";
+      if (yen >= 1e8) return (yen / 1e8).toFixed(2) + "億円";
+      return Math.round(yen / 1e4).toLocaleString("ja-JP") + "万円";
+    }
+    const fmtYenMan = yen => Math.round(yen / 1e4).toLocaleString("ja-JP") + "万円";
+    const isLightTheme = () => !document.documentElement.classList.contains("dark");
+    const getRegionKeys = () => state.mode === "bureau" ? AUCTION_DATA.bureaus : AUCTION_DATA.suboffices.map(s => s.name);
+
+    function getRegionStatsForYear(yearKey, mode = state.mode) {
+      const src = mode === "bureau" ? AUCTION_DATA.by_bureau : AUCTION_DATA.by_suboffice;
+      const keys = mode === "bureau" ? AUCTION_DATA.bureaus : AUCTION_DATA.suboffices.map(s => s.name);
+      const res = {};
+      keys.forEach(k => res[k] = { count: 0, area_ha: 0, amount_yen: 0 });
+      const targetYears = yearKey === "ALL" ? AUCTION_DATA.years.map(y => String(y.fy)) : [String(yearKey)];
+      targetYears.forEach(fy => {
+        if (!src[fy]) return;
+        keys.forEach(k => {
+          const d = src[fy][k] || { count: 0, area_ha: 0, amount_yen: 0 };
+          res[k].count += d.count;
+          res[k].area_ha = Math.round((res[k].area_ha + d.area_ha) * 100) / 100;
+          res[k].amount_yen += d.amount_yen;
+        });
+      });
+      return res;
+    }
+
+    function getMetricValue(d) {
+      if (state.metric === "amount") return d.amount_yen;
+      if (state.metric === "area") return d.area_ha;
+      return d.count;
+    }
+
+    function getChoroplethColor(value, maxVal) {
+      const light = isLightTheme();
+      if (value <= 0 || maxVal <= 0) return light ? "#e2e8f0" : "#1e293b";
+      const t = Math.pow(Math.min(1, value / maxVal), 0.72);
+      const stops = light
+        ? [[209, 250, 229], [110, 231, 183], [16, 185, 129], [5, 150, 105], [6, 95, 70]]
+        : [[6, 78, 59], [4, 120, 87], [5, 150, 105], [16, 185, 129], [52, 211, 153]];
+      const scaled = t * (stops.length - 1);
+      const idx = Math.min(stops.length - 2, Math.floor(scaled));
+      const f = scaled - idx;
+      const c0 = stops[idx], c1 = stops[idx + 1];
+      return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*f)},${Math.round(c0[1]+(c1[1]-c0[1])*f)},${Math.round(c0[2]+(c1[2]-c0[2])*f)})`;
+    }
+
+    function updateHeaderMeta() {
+      const ys = AUCTION_DATA.years;
+      const first = ys[0], last = ys[ys.length - 1];
+      const allStats = getRegionStatsForYear("ALL", "bureau");
+      const totCnt = Object.values(allStats).reduce((s, d) => s + d.count, 0);
+      document.getElementById("hdr-range").textContent = `${first.label}〜${last.label}（全${ys.length}年度・落札${fmtInt(totCnt)}件）`;
+      document.getElementById("hdr-updated").textContent = `最終確認：${AUCTION_DATA.updated_at || "-"}`;
+      document.getElementById("latest-note-footer").textContent = last.note ? `※${last.label}は${last.note}` : "";
+    }
+
+    function updateToggleStyles() {
+      [["btn-mode-bureau", state.mode === "bureau"],
+       ["btn-mode-sub", state.mode === "suboffice"],
+       ["btn-metric-amount", state.metric === "amount"],
+       ["btn-metric-area", state.metric === "area"],
+       ["btn-metric-count", state.metric === "count"]
+      ].forEach(([id, active]) => {
+        document.getElementById(id).classList.toggle("active", active);
+      });
+    }
+
+    function renderYearButtons() {
+      const wrap = document.getElementById("year-buttons");
+      wrap.innerHTML = "";
+      const ys = AUCTION_DATA.years;
+      const items = [{ key: "ALL", text: `全${ys.length}年度累計` }, ...ys.map(y => ({ key: String(y.fy), text: `${y.code} (${y.fy})` }))];
+      items.forEach(it => {
+        const btn = document.createElement("button");
+        btn.className = "year-btn" + (state.year === it.key ? " active" : "");
+        btn.textContent = it.text;
+        btn.onclick = () => { stopPlay(); state.year = it.key; renderAll(); };
+        wrap.appendChild(btn);
+      });
+      const yObj = ys.find(y => String(y.fy) === state.year);
+      document.getElementById("year-note").textContent = state.year === "ALL"
+        ? `（${ys[0].label}〜${ys[ys.length - 1].label} 累計）`
+        : `（${yObj.label}${yObj.note ? "・" + yObj.note : ""}）`;
+    }
+
+    function renderKPIs(stats) {
+      const keys = getRegionKeys();
+      let totalCount = 0, totalArea = 0, totalAmount = 0;
+      keys.forEach(k => { totalCount += stats[k].count; totalArea += stats[k].area_ha; totalAmount += stats[k].amount_yen; });
+
+      let count = totalCount, area = totalArea, amount = totalAmount;
+      if (state.selectedRegion && stats[state.selectedRegion]) {
+        const d = stats[state.selectedRegion];
+        count = d.count; area = d.area_ha; amount = d.amount_yen;
+        document.getElementById("kpi-scope-label").textContent = `${state.selectedRegion} 落札件数`;
+      } else {
+        document.getElementById("kpi-scope-label").textContent = "岩手県全体 落札件数";
+      }
+
+      const nYears = AUCTION_DATA.years.length;
+      document.getElementById("kpi-count").textContent = `${fmtInt(count)} 件`;
+      document.getElementById("kpi-count-sub").textContent = state.selectedRegion
+        ? `全県比 ${totalCount ? (count / totalCount * 100).toFixed(1) : "0.0"}%`
+        : (state.year === "ALL" ? `年平均 ${(count / nYears).toFixed(1)} 件` : `1件平均 ${count ? fmtAreaShort(area / count) : "0.0"} ha`);
+
+      document.getElementById("kpi-area").textContent = `${fmtArea(area)} ha`;
+      document.getElementById("kpi-area-sub").textContent = state.selectedRegion
+        ? `全県比 ${totalArea ? (area / totalArea * 100).toFixed(1) : "0.0"}%`
+        : (state.year === "ALL" ? `年平均 ${fmtAreaShort(area / nYears)} ha` : `全県計 ${fmtInt(count)} 物件`);
+
+      document.getElementById("kpi-amount").textContent = fmtYenShort(amount);
+      document.getElementById("kpi-amount-sub").textContent = `${fmtInt(amount)} 円`;
+
+      const unitPerHa = area > 0 ? amount / area : 0;
+      document.getElementById("kpi-unit").textContent = area > 0 ? `${Math.round(unitPerHa / 1e4).toLocaleString("ja-JP")} 万円/ha` : "-";
+      document.getElementById("kpi-unit-sub").textContent = count > 0 ? `1件平均 ${fmtYenShort(amount / count)}` : "落札実績なし";
+
+      document.getElementById("btn-clear-region").classList.toggle("hidden", !state.selectedRegion);
+
+      const banner = document.getElementById("selected-banner");
+      if (state.selectedRegion && stats[state.selectedRegion]) {
+        const d = stats[state.selectedRegion];
+        banner.classList.remove("hidden");
+        banner.innerHTML = `
+          <div><strong>${state.selectedRegion}</strong>：<span style="color:var(--accent);font-weight:700;">${fmtYenShort(d.amount_yen)}</span>（${fmtInt(d.count)}件 ／ ${fmtArea(d.area_ha)}ha）</div>
+          <span style="font-size:11.5px;color:var(--muted);">再度タップで解除</span>
+        `;
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function renderMap(stats) {
+      const svg = document.getElementById("iwate-map");
+      const NS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      const keys = getRegionKeys();
+      const maxVal = Math.max(0, ...keys.map(k => getMetricValue(stats[k])));
+      const light = isLightTheme();
+      const ys = AUCTION_DATA.years;
+      const yLabel = state.year === "ALL" ? `全${ys.length}年度累計` : ys.find(y => String(y.fy) === state.year).label;
+      const mLabel = state.metric === "amount" ? "落札額" : state.metric === "area" ? "面積" : "件数";
+      document.getElementById("map-title").textContent = `${state.mode === "bureau" ? "4 広域振興局別" : "11 林務管内別"}マップ（${yLabel}・${mLabel}）`;
+
+      document.getElementById("legend-bar").style.background = light
+        ? "linear-gradient(90deg, #d1fae5, #6ee7b7, #10b981, #059669, #065f46)"
+        : "linear-gradient(90deg, #064e3b, #047857, #059669, #10b981, #34d399)";
+      document.getElementById("legend-min").textContent = "0";
+      document.getElementById("legend-max").textContent =
+        state.metric === "amount" ? fmtYenShort(maxVal) :
+        state.metric === "area" ? `${fmtAreaShort(maxVal)}ha` : `${maxVal}件`;
+
+      const byRegion = {};
+      keys.forEach(k => byRegion[k] = []);
+      MAP_DATA.municipalities.forEach(m => {
+        const rk = state.mode === "bureau" ? m.bureau : m.suboffice;
+        if (byRegion[rk]) byRegion[rk].push(m);
+      });
+
+      // Layer 1: Bold region outer border
+      const gOut = document.createElementNS(NS, "g");
+      keys.forEach(rk => {
+        const isSel = state.selectedRegion === rk;
+        byRegion[rk].forEach(m => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", m.d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", isSel ? "#f59e0b" : (light ? "#ffffff" : "#0b1120"));
+          p.setAttribute("stroke-width", isSel ? "5.2" : "3.4");
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("class", "region-outline");
+          gOut.appendChild(p);
+        });
+      });
+      svg.appendChild(gOut);
+
+      // Layer 2: Interactive filled municipalities
+      const gFill = document.createElementNS(NS, "g");
+      keys.forEach(rk => {
+        const fill = getChoroplethColor(getMetricValue(stats[rk]), maxVal);
+        const dimmed = state.selectedRegion && state.selectedRegion !== rk;
+        byRegion[rk].forEach(m => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", m.d);
+          p.setAttribute("fill", fill);
+          p.setAttribute("fill-opacity", dimmed ? "0.35" : "1");
+          p.setAttribute("stroke", light ? "rgba(255,255,255,0.45)" : "rgba(15,23,42,0.45)");
+          p.setAttribute("stroke-width", "0.75");
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("class", "map-path");
+
+          p.addEventListener("pointerenter", e => {
+            if (e.pointerType === "mouse") showTooltip(e, rk, m.name, stats);
+          });
+          p.addEventListener("pointermove", e => {
+            if (e.pointerType === "mouse") moveTooltip(e);
+          });
+          p.addEventListener("pointerleave", () => hideTooltip());
+          p.addEventListener("click", () => {
+            hideTooltip();
+            state.selectedRegion = (state.selectedRegion === rk) ? null : rk;
+            renderAll();
+          });
+          gFill.appendChild(p);
+        });
+      });
+      svg.appendChild(gFill);
+
+      // Layer 3: Selected highlight outline
+      if (state.selectedRegion && byRegion[state.selectedRegion]) {
+        const gSel = document.createElementNS(NS, "g");
+        byRegion[state.selectedRegion].forEach(m => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", m.d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", "#f59e0b");
+          p.setAttribute("stroke-width", "1.6");
+          p.setAttribute("stroke-linejoin", "round");
+          p.setAttribute("class", "region-outline");
+          gSel.appendChild(p);
+        });
+        svg.appendChild(gSel);
+      }
+
+      // Layer 4: Floating labels
+      const gLbl = document.createElementNS(NS, "g");
+      const centers = state.mode === "bureau" ? MAP_DATA.bureau_centers : MAP_DATA.suboffice_centers;
+      keys.forEach(rk => {
+        const pos = centers[rk];
+        if (!pos) return;
+        const d = stats[rk];
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "map-label");
+        const isSel = state.selectedRegion === rk;
+
+        if (state.mode === "bureau") {
+          const bw = 136, bh = 55;
+          const rx = Math.max(6, Math.min(460 - bw - 6, pos.x - bw / 2));
+          const ry = Math.max(6, Math.min(600 - bh - 6, pos.y - bh / 2));
+
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", rx); rect.setAttribute("y", ry);
+          rect.setAttribute("width", bw); rect.setAttribute("height", bh); rect.setAttribute("rx", "8");
+          rect.setAttribute("fill", light ? "rgba(255,255,255,0.93)" : "rgba(15,23,42,0.9)");
+          rect.setAttribute("stroke", isSel ? "#f59e0b" : (light ? "rgba(15,23,42,0.18)" : "rgba(255,255,255,0.22)"));
+          rect.setAttribute("stroke-width", isSel ? "2" : "1");
+          g.appendChild(rect);
+
+          const dot = document.createElementNS(NS, "circle");
+          dot.setAttribute("cx", rx + 11); dot.setAttribute("cy", ry + 14); dot.setAttribute("r", "3.5");
+          dot.setAttribute("fill", BUREAU_COLORS[rk]);
+          g.appendChild(dot);
+
+          const t1 = document.createElementNS(NS, "text");
+          t1.setAttribute("x", rx + 19); t1.setAttribute("y", ry + 18);
+          t1.setAttribute("font-size", "11.5"); t1.setAttribute("font-weight", "700");
+          t1.setAttribute("fill", light ? "#0f172a" : "#f8fafc");
+          t1.textContent = rk;
+          g.appendChild(t1);
+
+          const t2 = document.createElementNS(NS, "text");
+          t2.setAttribute("x", rx + 10); t2.setAttribute("y", ry + 34);
+          t2.setAttribute("font-size", "10.5");
+          t2.setAttribute("fill", light ? "#334155" : "#cbd5e1");
+          t2.textContent = `${d.count}件 / ${fmtAreaShort(d.area_ha)}ha`;
+          g.appendChild(t2);
+
+          const t3 = document.createElementNS(NS, "text");
+          t3.setAttribute("x", rx + 10); t3.setAttribute("y", ry + 48);
+          t3.setAttribute("font-size", "12"); t3.setAttribute("font-weight", "700");
+          t3.setAttribute("fill", light ? "#047857" : "#34d399");
+          t3.textContent = fmtYenShort(d.amount_yen);
+          g.appendChild(t3);
+        } else {
+          const shortName = rk.replace(/（.*）/, "");
+          const valTxt = state.metric === "amount" ? fmtYenShort(d.amount_yen) :
+                         state.metric === "area" ? `${fmtAreaShort(d.area_ha)}ha` : `${d.count}件`;
+          const bw = 68, bh = 31;
+          const rx = Math.max(4, Math.min(460 - bw - 4, pos.x - bw / 2));
+          const ry = Math.max(4, Math.min(600 - bh - 4, pos.y - bh / 2));
+
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", rx); rect.setAttribute("y", ry);
+          rect.setAttribute("width", bw); rect.setAttribute("height", bh); rect.setAttribute("rx", "6");
+          rect.setAttribute("fill", light ? "rgba(255,255,255,0.92)" : "rgba(15,23,42,0.9)");
+          rect.setAttribute("stroke", isSel ? "#f59e0b" : (light ? "rgba(15,23,42,0.18)" : "rgba(255,255,255,0.22)"));
+          rect.setAttribute("stroke-width", isSel ? "1.8" : "0.9");
+          g.appendChild(rect);
+
+          const t1 = document.createElementNS(NS, "text");
+          t1.setAttribute("x", rx + bw / 2); t1.setAttribute("y", ry + 12.5);
+          t1.setAttribute("text-anchor", "middle"); t1.setAttribute("font-size", "10"); t1.setAttribute("font-weight", "700");
+          t1.setAttribute("fill", light ? "#0f172a" : "#f8fafc");
+          t1.textContent = shortName;
+          g.appendChild(t1);
+
+          const t2 = document.createElementNS(NS, "text");
+          t2.setAttribute("x", rx + bw / 2); t2.setAttribute("y", ry + 25);
+          t2.setAttribute("text-anchor", "middle"); t2.setAttribute("font-size", "9.5"); t2.setAttribute("font-weight", "600");
+          t2.setAttribute("fill", d.count > 0 ? (light ? "#047857" : "#34d399") : (light ? "#94a3b8" : "#64748b"));
+          t2.textContent = valTxt;
+          g.appendChild(t2);
+        }
+        gLbl.appendChild(g);
+      });
+      svg.appendChild(gLbl);
+    }
+
+    function showTooltip(e, rk, muniName, stats) {
+      const d = stats[rk];
+      const tt = document.getElementById("map-tooltip");
+      document.getElementById("tt-region").textContent = rk;
+      document.getElementById("tt-muni").textContent = `市町村：${muniName}`;
+      document.getElementById("tt-count").textContent = `${fmtInt(d.count)} 件`;
+      document.getElementById("tt-area").textContent = `${fmtArea(d.area_ha)} ha`;
+      document.getElementById("tt-amount").textContent = `${fmtInt(d.amount_yen)} 円`;
+      document.getElementById("tt-unit").textContent = d.area_ha > 0 ? `${Math.round(d.amount_yen / d.area_ha / 1e4).toLocaleString("ja-JP")} 万円/ha` : "-";
+      tt.classList.remove("hidden");
+      moveTooltip(e);
+    }
+    function moveTooltip(e) {
+      const tt = document.getElementById("map-tooltip");
+      const pad = 14;
+      let left = e.clientX + pad, top = e.clientY + pad;
+      const rect = tt.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = e.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 10) top = e.clientY - rect.height - pad;
+      tt.style.left = left + "px";
+      tt.style.top = top + "px";
+    }
+    function hideTooltip() { document.getElementById("map-tooltip").classList.add("hidden"); }
+
+    function renderBreakdownTable(stats) {
+      const tbody = document.getElementById("breakdown-tbody");
+      tbody.innerHTML = "";
+      const keys = getRegionKeys();
+      const totMetric = keys.reduce((s, k) => s + getMetricValue(stats[k]), 0);
+      const totCount = keys.reduce((s, k) => s + stats[k].count, 0);
+      const totArea = keys.reduce((s, k) => s + stats[k].area_ha, 0);
+      const totAmount = keys.reduce((s, k) => s + stats[k].amount_yen, 0);
+
+      const ys = AUCTION_DATA.years;
+      document.getElementById("breakdown-title").textContent = state.mode === "bureau" ? "広域振興局別 内訳" : "林務管内別 内訳（11管内）";
+      document.getElementById("breakdown-year-badge").textContent = state.year === "ALL" ? `全${ys.length}年度累計` : ys.find(y => String(y.fy) === state.year).label;
+
+      const sorted = [...keys].sort((a, b) => getMetricValue(stats[b]) - getMetricValue(stats[a]));
+      sorted.forEach(k => {
+        const d = stats[k];
+        const share = totMetric > 0 ? (getMetricValue(d) / totMetric * 100) : 0;
+        const bKey = state.mode === "bureau" ? k : AUCTION_DATA.suboffices.find(s => s.name === k).bureau;
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (state.selectedRegion === k ? " selected-row" : "");
+        tr.onclick = () => { state.selectedRegion = (state.selectedRegion === k) ? null : k; renderAll(); };
+        tr.innerHTML = `
+          <td><span class="dot-b" style="background:${BUREAU_COLORS[bKey]}"></span>${k}</td>
+          <td class="num">${fmtInt(d.count)}件</td>
+          <td class="num">${fmtArea(d.area_ha)}</td>
+          <td class="num" style="font-weight:600;">${fmtInt(d.amount_yen)}</td>
+          <td class="num">
+            <div class="share-cell">
+              <div class="share-track"><div class="share-fill" style="width:${share.toFixed(1)}%;background:${BUREAU_COLORS[bKey]}"></div></div>
+              <span style="min-width:36px;text-align:right;">${share.toFixed(1)}%</span>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const trTot = document.createElement("tr");
+      trTot.className = "total-row";
+      trTot.innerHTML = `
+        <td>合計</td>
+        <td class="num">${fmtInt(totCount)}件</td>
+        <td class="num">${fmtArea(totArea)}</td>
+        <td class="num">${fmtInt(totAmount)}</td>
+        <td class="num">100.0%</td>
+      `;
+      tbody.appendChild(trTot);
+    }
+
+    function renderTrendChart() {
+      const svg = document.getElementById("trend-chart");
+      const NS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      const mLabel = state.metric === "amount" ? "落札額（億円）" : state.metric === "area" ? "面積（ha）" : "件数（件）";
+      document.getElementById("trend-title").textContent = `年度別推移：${state.selectedRegion || "全県・広域振興局別"}（${mLabel}）`;
+
+      const leg = document.getElementById("trend-legend");
+      leg.innerHTML = "";
+      if (!state.selectedRegion) {
+        AUCTION_DATA.bureaus.forEach(b => {
+          const span = document.createElement("span");
+          span.innerHTML = `<span class="dot-b" style="background:${BUREAU_COLORS[b]};border-radius:2px;"></span>${b.slice(0,2)}`;
+          leg.appendChild(span);
+        });
+      }
+
+      const W = 560, H = 225, padL = 48, padR = 12, padT = 22, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const light = isLightTheme();
+      const axisColor = light ? "#94a3b8" : "#475569";
+      const textColor = light ? "#475569" : "#94a3b8";
+
+      const years = AUCTION_DATA.years;
+      const series = years.map(y => {
+        const fy = String(y.fy);
+        if (state.selectedRegion) {
+          const src = state.mode === "bureau" ? AUCTION_DATA.by_bureau[fy] : AUCTION_DATA.by_suboffice[fy];
+          const d = (src && src[state.selectedRegion]) || { count: 0, area_ha: 0, amount_yen: 0 };
+          const bKey = state.mode === "bureau" ? state.selectedRegion : AUCTION_DATA.suboffices.find(s => s.name === state.selectedRegion).bureau;
+          const v = getMetricValue(d);
+          return { fy, code: y.code, total: v, parts: [{ val: v, color: BUREAU_COLORS[bKey] }] };
+        }
+        const parts = AUCTION_DATA.bureaus.map(b => ({
+          val: getMetricValue((AUCTION_DATA.by_bureau[fy] && AUCTION_DATA.by_bureau[fy][b]) || { count: 0, area_ha: 0, amount_yen: 0 }),
+          color: BUREAU_COLORS[b]
+        }));
+        return { fy, code: y.code, total: parts.reduce((s, p) => s + p.val, 0), parts };
+      });
+
+      const maxVal = Math.max(1, ...series.map(s => s.total)) * 1.15;
+
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const yPos = padT + plotH * (1 - frac);
+        const line = document.createElementNS(NS, "line");
+        line.setAttribute("x1", padL); line.setAttribute("x2", W - padR);
+        line.setAttribute("y1", yPos); line.setAttribute("y2", yPos);
+        line.setAttribute("stroke", axisColor);
+        line.setAttribute("stroke-opacity", i === 0 ? "0.6" : "0.22");
+        if (i > 0) line.setAttribute("stroke-dasharray", "3,3");
+        svg.appendChild(line);
+
+        const lbl = document.createElementNS(NS, "text");
+        lbl.setAttribute("x", padL - 6); lbl.setAttribute("y", yPos + 3.5);
+        lbl.setAttribute("text-anchor", "end"); lbl.setAttribute("font-size", "10"); lbl.setAttribute("fill", textColor);
+        const tickV = maxVal * frac;
+        lbl.textContent = state.metric === "amount" ? (tickV / 1e8).toFixed(1) + "億" :
+                          state.metric === "area" ? Math.round(tickV) + "ha" : Math.round(tickV) + "件";
+        svg.appendChild(lbl);
+      }
+
+      const step = plotW / series.length;
+      const barW = Math.min(30, step * 0.62);
+      series.forEach((s, idx) => {
+        const cx = padL + idx * step + step / 2;
+        const x = cx - barW / 2;
+        const isCur = state.year === s.fy;
+
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "bar-group");
+        g.onclick = () => { stopPlay(); state.year = (state.year === s.fy) ? "ALL" : s.fy; renderAll(); };
+
+        if (isCur) {
+          const hl = document.createElementNS(NS, "rect");
+          hl.setAttribute("x", cx - step / 2 + 2); hl.setAttribute("y", padT - 4);
+          hl.setAttribute("width", step - 4); hl.setAttribute("height", plotH + 24); hl.setAttribute("rx", "6");
+          hl.setAttribute("fill", light ? "rgba(16,185,129,0.12)" : "rgba(52,211,153,0.14)");
+          hl.setAttribute("stroke", "#10b981"); hl.setAttribute("stroke-opacity", "0.5");
+          g.appendChild(hl);
+        }
+
+        let curY = padT + plotH;
+        s.parts.forEach(p => {
+          if (p.val <= 0) return;
+          const h = (p.val / maxVal) * plotH;
+          curY -= h;
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", x); rect.setAttribute("y", curY);
+          rect.setAttribute("width", barW); rect.setAttribute("height", Math.max(0.5, h));
+          rect.setAttribute("fill", p.color); rect.setAttribute("rx", "1.5");
+          g.appendChild(rect);
+        });
+
+        const vt = document.createElementNS(NS, "text");
+        vt.setAttribute("x", cx); vt.setAttribute("y", curY - 5);
+        vt.setAttribute("text-anchor", "middle"); vt.setAttribute("font-size", "9.5");
+        vt.setAttribute("font-weight", isCur ? "700" : "500");
+        vt.setAttribute("fill", isCur ? (light ? "#047857" : "#34d399") : textColor);
+        vt.textContent = state.metric === "amount" ? (s.total >= 1e8 ? (s.total / 1e8).toFixed(1) + "億" : Math.round(s.total / 1e4) + "万") :
+                         state.metric === "area" ? Math.round(s.total) : s.total;
+        g.appendChild(vt);
+
+        const xt = document.createElementNS(NS, "text");
+        xt.setAttribute("x", cx); xt.setAttribute("y", padT + plotH + 15);
+        xt.setAttribute("text-anchor", "middle"); xt.setAttribute("font-size", "10.5");
+        xt.setAttribute("font-weight", isCur ? "700" : "500");
+        xt.setAttribute("fill", isCur ? (light ? "#0f172a" : "#f8fafc") : textColor);
+        xt.textContent = s.code;
+        g.appendChild(xt);
+        svg.appendChild(g);
+      });
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById("matrix-tbody");
+      tbody.innerHTML = "";
+      const bureaus = AUCTION_DATA.bureaus;
+      const grand = {};
+      bureaus.forEach(b => grand[b] = { count: 0, area_ha: 0, amount_yen: 0 });
+
+      AUCTION_DATA.years.forEach(y => {
+        const fy = String(y.fy);
+        const rowData = AUCTION_DATA.by_bureau[fy] || {};
+        let tc = 0, ta = 0, ty = 0;
+        const cells = bureaus.map(b => {
+          const d = rowData[b] || { count: 0, area_ha: 0, amount_yen: 0 };
+          tc += d.count; ta += d.area_ha; ty += d.amount_yen;
+          grand[b].count += d.count;
+          grand[b].area_ha = Math.round((grand[b].area_ha + d.area_ha) * 100) / 100;
+          grand[b].amount_yen += d.amount_yen;
+          return `<td class="num">
+            <div style="font-weight:600;">${fmtYenMan(d.amount_yen)}</div>
+            <div class="cell-sub">${d.count}件 / ${fmtAreaShort(d.area_ha)}ha</div>
+          </td>`;
+        }).join("");
+
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (state.year === fy ? " selected-row" : "");
+        tr.onclick = () => { stopPlay(); state.year = (state.year === fy) ? "ALL" : fy; renderAll(); };
+        tr.innerHTML = `
+          <td style="font-weight:700;">${y.label}${y.note ? " ※" : ""}</td>
+          ${cells}
+          <td class="num">
+            <div class="kpi-accent" style="font-weight:700;">${fmtYenShort(ty)}</div>
+            <div class="cell-sub">${tc}件 / ${fmtArea(ta)}ha</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      let gtc = 0, gta = 0, gty = 0;
+      const gCells = bureaus.map(b => {
+        const d = grand[b];
+        gtc += d.count; gta += d.area_ha; gty += d.amount_yen;
+        return `<td class="num">
+          <div>${fmtYenShort(d.amount_yen)}</div>
+          <div class="cell-sub">${d.count}件 / ${fmtArea(d.area_ha)}ha</div>
+        </td>`;
+      }).join("");
+      const trG = document.createElement("tr");
+      trG.className = "clickable total-row" + (state.year === "ALL" ? " selected-row" : "");
+      trG.onclick = () => { stopPlay(); state.year = "ALL"; renderAll(); };
+      trG.innerHTML = `
+        <td>全${AUCTION_DATA.years.length}年度合計</td>
+        ${gCells}
+        <td class="num">
+          <div class="kpi-accent">${fmtYenShort(gty)}</div>
+          <div class="cell-sub">${gtc}件 / ${fmtArea(gta)}ha</div>
+        </td>
+      `;
+      tbody.appendChild(trG);
+    }
+
+    function stopPlay() {
+      if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = null; }
+      state.playing = false;
+      document.getElementById("play-icon").textContent = "▶";
+      document.getElementById("play-label").textContent = "年度推移を再生";
+    }
+
+    function togglePlay() {
+      if (state.playing) { stopPlay(); return; }
+      state.playing = true;
+      document.getElementById("play-icon").textContent = "⏸";
+      document.getElementById("play-label").textContent = "停止";
+      const ys = AUCTION_DATA.years.map(y => String(y.fy));
+      let idx = ys.indexOf(state.year);
+      idx = (idx === -1 || idx === ys.length - 1) ? 0 : idx + 1;
+      state.year = ys[idx];
+      renderAll();
+      state.playTimer = setInterval(() => {
+        idx++;
+        if (idx >= ys.length) { stopPlay(); return; }
+        state.year = ys[idx];
+        renderAll();
+      }, 1200);
+    }
+
+    function renderAll() {
+      updateHeaderMeta();
+      updateToggleStyles();
+      renderYearButtons();
+      const stats = getRegionStatsForYear(state.year, state.mode);
+      renderKPIs(stats);
+      renderMap(stats);
+      renderBreakdownTable(stats);
+      renderTrendChart();
+      renderMatrixTable();
+    }
+
+    document.getElementById("btn-mode-bureau").onclick = () => { state.mode = "bureau"; state.selectedRegion = null; renderAll(); };
+    document.getElementById("btn-mode-sub").onclick = () => { state.mode = "suboffice"; state.selectedRegion = null; renderAll(); };
+    document.getElementById("btn-metric-amount").onclick = () => { state.metric = "amount"; renderAll(); };
+    document.getElementById("btn-metric-area").onclick = () => { state.metric = "area"; renderAll(); };
+    document.getElementById("btn-metric-count").onclick = () => { state.metric = "count"; renderAll(); };
+    document.getElementById("btn-clear-region").onclick = () => { state.selectedRegion = null; renderAll(); };
+    document.getElementById("btn-play").onclick = togglePlay;
+    document.getElementById("btn-theme").onclick = () => { document.documentElement.classList.toggle("dark"); renderAll(); };
+
+    renderAll();
+  </script>
+</body>
+</html>

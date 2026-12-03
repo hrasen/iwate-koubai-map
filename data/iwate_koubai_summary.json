@@ -1,0 +1,996 @@
+{
+  "updated_at": "2026-12-03",
+  "years": [
+    {
+      "fy": 2016,
+      "code": "H28",
+      "label": "平成28年度",
+      "note": ""
+    },
+    {
+      "fy": 2017,
+      "code": "H29",
+      "label": "平成29年度",
+      "note": ""
+    },
+    {
+      "fy": 2018,
+      "code": "H30",
+      "label": "平成30年度",
+      "note": ""
+    },
+    {
+      "fy": 2019,
+      "code": "R1",
+      "label": "令和元年度",
+      "note": ""
+    },
+    {
+      "fy": 2020,
+      "code": "R2",
+      "label": "令和2年度",
+      "note": ""
+    },
+    {
+      "fy": 2021,
+      "code": "R3",
+      "label": "令和3年度",
+      "note": ""
+    },
+    {
+      "fy": 2022,
+      "code": "R4",
+      "label": "令和4年度",
+      "note": ""
+    },
+    {
+      "fy": 2023,
+      "code": "R5",
+      "label": "令和5年度",
+      "note": ""
+    },
+    {
+      "fy": 2024,
+      "code": "R6",
+      "label": "令和6年度",
+      "note": ""
+    },
+    {
+      "fy": 2025,
+      "code": "R7",
+      "label": "令和7年度",
+      "note": ""
+    },
+    {
+      "fy": 2026,
+      "code": "R8",
+      "label": "令和8年度",
+      "note": "10月公売分まで"
+    }
+  ],
+  "bureaus": [
+    "盛岡広域振興局",
+    "県南広域振興局",
+    "沿岸広域振興局",
+    "県北広域振興局"
+  ],
+  "suboffices": [
+    {
+      "name": "盛岡",
+      "bureau": "盛岡広域振興局"
+    },
+    {
+      "name": "奥州（県南本局）",
+      "bureau": "県南広域振興局"
+    },
+    {
+      "name": "花巻",
+      "bureau": "県南広域振興局"
+    },
+    {
+      "name": "遠野",
+      "bureau": "県南広域振興局"
+    },
+    {
+      "name": "一関",
+      "bureau": "県南広域振興局"
+    },
+    {
+      "name": "釜石（沿岸本局）",
+      "bureau": "沿岸広域振興局"
+    },
+    {
+      "name": "大船渡",
+      "bureau": "沿岸広域振興局"
+    },
+    {
+      "name": "宮古",
+      "bureau": "沿岸広域振興局"
+    },
+    {
+      "name": "岩泉",
+      "bureau": "沿岸広域振興局"
+    },
+    {
+      "name": "久慈（県北本局）",
+      "bureau": "県北広域振興局"
+    },
+    {
+      "name": "二戸",
+      "bureau": "県北広域振興局"
+    }
+  ],
+  "by_bureau": {
+    "2016": {
+      "盛岡広域振興局": {
+        "count": 4,
+        "area_ha": 27.35,
+        "amount_yen": 63898400
+      },
+      "県南広域振興局": {
+        "count": 5,
+        "area_ha": 50.4,
+        "amount_yen": 38880000
+      },
+      "沿岸広域振興局": {
+        "count": 4,
+        "area_ha": 70.97,
+        "amount_yen": 28255000
+      },
+      "県北広域振興局": {
+        "count": 4,
+        "area_ha": 46.43,
+        "amount_yen": 63400000
+      }
+    },
+    "2017": {
+      "盛岡広域振興局": {
+        "count": 7,
+        "area_ha": 75.23,
+        "amount_yen": 115404000
+      },
+      "県南広域振興局": {
+        "count": 5,
+        "area_ha": 61.46,
+        "amount_yen": 30115000
+      },
+      "沿岸広域振興局": {
+        "count": 4,
+        "area_ha": 49.26,
+        "amount_yen": 27777000
+      },
+      "県北広域振興局": {
+        "count": 4,
+        "area_ha": 58.78,
+        "amount_yen": 109140000
+      }
+    },
+    "2018": {
+      "盛岡広域振興局": {
+        "count": 6,
+        "area_ha": 87.26,
+        "amount_yen": 147110000
+      },
+      "県南広域振興局": {
+        "count": 8,
+        "area_ha": 103.64,
+        "amount_yen": 85400000
+      },
+      "沿岸広域振興局": {
+        "count": 5,
+        "area_ha": 55.2,
+        "amount_yen": 20060000
+      },
+      "県北広域振興局": {
+        "count": 1,
+        "area_ha": 10.13,
+        "amount_yen": 11200000
+      }
+    },
+    "2019": {
+      "盛岡広域振興局": {
+        "count": 1,
+        "area_ha": 14.42,
+        "amount_yen": 21520000
+      },
+      "県南広域振興局": {
+        "count": 13,
+        "area_ha": 173.77,
+        "amount_yen": 233490000
+      },
+      "沿岸広域振興局": {
+        "count": 5,
+        "area_ha": 60.03,
+        "amount_yen": 22920000
+      },
+      "県北広域振興局": {
+        "count": 5,
+        "area_ha": 84.65,
+        "amount_yen": 80210000
+      }
+    },
+    "2020": {
+      "盛岡広域振興局": {
+        "count": 4,
+        "area_ha": 42.66,
+        "amount_yen": 56560000
+      },
+      "県南広域振興局": {
+        "count": 13,
+        "area_ha": 165.82,
+        "amount_yen": 165638000
+      },
+      "沿岸広域振興局": {
+        "count": 5,
+        "area_ha": 58.88,
+        "amount_yen": 50000000
+      },
+      "県北広域振興局": {
+        "count": 2,
+        "area_ha": 20.41,
+        "amount_yen": 16098300
+      }
+    },
+    "2021": {
+      "盛岡広域振興局": {
+        "count": 4,
+        "area_ha": 118.49,
+        "amount_yen": 185030000
+      },
+      "県南広域振興局": {
+        "count": 18,
+        "area_ha": 259.99,
+        "amount_yen": 366900000
+      },
+      "沿岸広域振興局": {
+        "count": 9,
+        "area_ha": 105.31,
+        "amount_yen": 79641000
+      },
+      "県北広域振興局": {
+        "count": 1,
+        "area_ha": 6.14,
+        "amount_yen": 5587400
+      }
+    },
+    "2022": {
+      "盛岡広域振興局": {
+        "count": 3,
+        "area_ha": 53.55,
+        "amount_yen": 66200000
+      },
+      "県南広域振興局": {
+        "count": 8,
+        "area_ha": 99.24,
+        "amount_yen": 134224000
+      },
+      "沿岸広域振興局": {
+        "count": 12,
+        "area_ha": 144.9,
+        "amount_yen": 146469921
+      },
+      "県北広域振興局": {
+        "count": 3,
+        "area_ha": 42.47,
+        "amount_yen": 49368000
+      }
+    },
+    "2023": {
+      "盛岡広域振興局": {
+        "count": 3,
+        "area_ha": 68.41,
+        "amount_yen": 142399000
+      },
+      "県南広域振興局": {
+        "count": 8,
+        "area_ha": 129.34,
+        "amount_yen": 194620000
+      },
+      "沿岸広域振興局": {
+        "count": 4,
+        "area_ha": 57.44,
+        "amount_yen": 80800000
+      },
+      "県北広域振興局": {
+        "count": 5,
+        "area_ha": 120.17,
+        "amount_yen": 145278000
+      }
+    },
+    "2024": {
+      "盛岡広域振興局": {
+        "count": 2,
+        "area_ha": 22.32,
+        "amount_yen": 25250000
+      },
+      "県南広域振興局": {
+        "count": 9,
+        "area_ha": 110.93,
+        "amount_yen": 151904000
+      },
+      "沿岸広域振興局": {
+        "count": 14,
+        "area_ha": 154.92,
+        "amount_yen": 110921000
+      },
+      "県北広域振興局": {
+        "count": 4,
+        "area_ha": 43.43,
+        "amount_yen": 70890000
+      }
+    },
+    "2025": {
+      "盛岡広域振興局": {
+        "count": 6,
+        "area_ha": 87.12,
+        "amount_yen": 137583289
+      },
+      "県南広域振興局": {
+        "count": 14,
+        "area_ha": 207.71,
+        "amount_yen": 198910000
+      },
+      "沿岸広域振興局": {
+        "count": 15,
+        "area_ha": 311.74,
+        "amount_yen": 190389272
+      },
+      "県北広域振興局": {
+        "count": 1,
+        "area_ha": 14.42,
+        "amount_yen": 25010000
+      }
+    },
+    "2026": {
+      "盛岡広域振興局": {
+        "count": 5,
+        "area_ha": 91.31,
+        "amount_yen": 129589000
+      },
+      "県南広域振興局": {
+        "count": 5,
+        "area_ha": 77.08,
+        "amount_yen": 81730000
+      },
+      "沿岸広域振興局": {
+        "count": 7,
+        "area_ha": 79.19,
+        "amount_yen": 75340000
+      },
+      "県北広域振興局": {
+        "count": 4,
+        "area_ha": 33.53,
+        "amount_yen": 13357000
+      }
+    }
+  },
+  "by_suboffice": {
+    "2016": {
+      "盛岡": {
+        "count": 4,
+        "area_ha": 27.35,
+        "amount_yen": 63898400
+      },
+      "奥州（県南本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "花巻": {
+        "count": 1,
+        "area_ha": 18.84,
+        "amount_yen": 15400000
+      },
+      "遠野": {
+        "count": 3,
+        "area_ha": 30.0,
+        "amount_yen": 21100000
+      },
+      "一関": {
+        "count": 1,
+        "area_ha": 1.56,
+        "amount_yen": 2380000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 2,
+        "area_ha": 38.02,
+        "amount_yen": 13150000
+      },
+      "宮古": {
+        "count": 2,
+        "area_ha": 32.95,
+        "amount_yen": 15105000
+      },
+      "岩泉": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "久慈（県北本局）": {
+        "count": 3,
+        "area_ha": 36.23,
+        "amount_yen": 54200000
+      },
+      "二戸": {
+        "count": 1,
+        "area_ha": 10.2,
+        "amount_yen": 9200000
+      }
+    },
+    "2017": {
+      "盛岡": {
+        "count": 7,
+        "area_ha": 75.23,
+        "amount_yen": 115404000
+      },
+      "奥州（県南本局）": {
+        "count": 1,
+        "area_ha": 19.67,
+        "amount_yen": 1280000
+      },
+      "花巻": {
+        "count": 3,
+        "area_ha": 29.17,
+        "amount_yen": 16350000
+      },
+      "遠野": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "一関": {
+        "count": 1,
+        "area_ha": 12.62,
+        "amount_yen": 12485000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 1,
+        "area_ha": 7.52,
+        "amount_yen": 1700000
+      },
+      "宮古": {
+        "count": 2,
+        "area_ha": 27.1,
+        "amount_yen": 17001000
+      },
+      "岩泉": {
+        "count": 1,
+        "area_ha": 14.64,
+        "amount_yen": 9076000
+      },
+      "久慈（県北本局）": {
+        "count": 3,
+        "area_ha": 46.34,
+        "amount_yen": 88840000
+      },
+      "二戸": {
+        "count": 1,
+        "area_ha": 12.44,
+        "amount_yen": 20300000
+      }
+    },
+    "2018": {
+      "盛岡": {
+        "count": 6,
+        "area_ha": 87.26,
+        "amount_yen": 147110000
+      },
+      "奥州（県南本局）": {
+        "count": 1,
+        "area_ha": 4.84,
+        "amount_yen": 12030000
+      },
+      "花巻": {
+        "count": 1,
+        "area_ha": 7.67,
+        "amount_yen": 3060000
+      },
+      "遠野": {
+        "count": 3,
+        "area_ha": 43.17,
+        "amount_yen": 10230000
+      },
+      "一関": {
+        "count": 3,
+        "area_ha": 47.96,
+        "amount_yen": 60080000
+      },
+      "釜石（沿岸本局）": {
+        "count": 1,
+        "area_ha": 13.23,
+        "amount_yen": 5200000
+      },
+      "大船渡": {
+        "count": 4,
+        "area_ha": 41.97,
+        "amount_yen": 14860000
+      },
+      "宮古": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "岩泉": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "久慈（県北本局）": {
+        "count": 1,
+        "area_ha": 10.13,
+        "amount_yen": 11200000
+      },
+      "二戸": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      }
+    },
+    "2019": {
+      "盛岡": {
+        "count": 1,
+        "area_ha": 14.42,
+        "amount_yen": 21520000
+      },
+      "奥州（県南本局）": {
+        "count": 1,
+        "area_ha": 9.61,
+        "amount_yen": 11050000
+      },
+      "花巻": {
+        "count": 7,
+        "area_ha": 76.18,
+        "amount_yen": 51650000
+      },
+      "遠野": {
+        "count": 2,
+        "area_ha": 29.69,
+        "amount_yen": 5800000
+      },
+      "一関": {
+        "count": 3,
+        "area_ha": 58.29,
+        "amount_yen": 164990000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "宮古": {
+        "count": 3,
+        "area_ha": 31.28,
+        "amount_yen": 7420000
+      },
+      "岩泉": {
+        "count": 2,
+        "area_ha": 28.75,
+        "amount_yen": 15500000
+      },
+      "久慈（県北本局）": {
+        "count": 4,
+        "area_ha": 67.52,
+        "amount_yen": 73830000
+      },
+      "二戸": {
+        "count": 1,
+        "area_ha": 17.13,
+        "amount_yen": 6380000
+      }
+    },
+    "2020": {
+      "盛岡": {
+        "count": 4,
+        "area_ha": 42.66,
+        "amount_yen": 56560000
+      },
+      "奥州（県南本局）": {
+        "count": 4,
+        "area_ha": 51.53,
+        "amount_yen": 53320000
+      },
+      "花巻": {
+        "count": 3,
+        "area_ha": 28.7,
+        "amount_yen": 24800000
+      },
+      "遠野": {
+        "count": 2,
+        "area_ha": 37.33,
+        "amount_yen": 32900000
+      },
+      "一関": {
+        "count": 4,
+        "area_ha": 48.26,
+        "amount_yen": 54618000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 3,
+        "area_ha": 31.08,
+        "amount_yen": 21400000
+      },
+      "宮古": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "岩泉": {
+        "count": 2,
+        "area_ha": 27.8,
+        "amount_yen": 28600000
+      },
+      "久慈（県北本局）": {
+        "count": 2,
+        "area_ha": 20.41,
+        "amount_yen": 16098300
+      },
+      "二戸": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      }
+    },
+    "2021": {
+      "盛岡": {
+        "count": 4,
+        "area_ha": 118.49,
+        "amount_yen": 185030000
+      },
+      "奥州（県南本局）": {
+        "count": 4,
+        "area_ha": 48.77,
+        "amount_yen": 108520000
+      },
+      "花巻": {
+        "count": 6,
+        "area_ha": 76.0,
+        "amount_yen": 111760000
+      },
+      "遠野": {
+        "count": 5,
+        "area_ha": 100.89,
+        "amount_yen": 78800000
+      },
+      "一関": {
+        "count": 3,
+        "area_ha": 34.33,
+        "amount_yen": 67820000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 1,
+        "area_ha": 7.5,
+        "amount_yen": 8600000
+      },
+      "宮古": {
+        "count": 3,
+        "area_ha": 49.57,
+        "amount_yen": 12020000
+      },
+      "岩泉": {
+        "count": 5,
+        "area_ha": 48.24,
+        "amount_yen": 59021000
+      },
+      "久慈（県北本局）": {
+        "count": 1,
+        "area_ha": 6.14,
+        "amount_yen": 5587400
+      },
+      "二戸": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      }
+    },
+    "2022": {
+      "盛岡": {
+        "count": 3,
+        "area_ha": 53.55,
+        "amount_yen": 66200000
+      },
+      "奥州（県南本局）": {
+        "count": 2,
+        "area_ha": 18.53,
+        "amount_yen": 42650000
+      },
+      "花巻": {
+        "count": 3,
+        "area_ha": 37.79,
+        "amount_yen": 46500000
+      },
+      "遠野": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "一関": {
+        "count": 3,
+        "area_ha": 42.92,
+        "amount_yen": 45074000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 2,
+        "area_ha": 19.42,
+        "amount_yen": 14500000
+      },
+      "宮古": {
+        "count": 4,
+        "area_ha": 52.32,
+        "amount_yen": 55550000
+      },
+      "岩泉": {
+        "count": 6,
+        "area_ha": 73.16,
+        "amount_yen": 76419921
+      },
+      "久慈（県北本局）": {
+        "count": 3,
+        "area_ha": 42.47,
+        "amount_yen": 49368000
+      },
+      "二戸": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      }
+    },
+    "2023": {
+      "盛岡": {
+        "count": 3,
+        "area_ha": 68.41,
+        "amount_yen": 142399000
+      },
+      "奥州（県南本局）": {
+        "count": 1,
+        "area_ha": 15.14,
+        "amount_yen": 23000000
+      },
+      "花巻": {
+        "count": 3,
+        "area_ha": 46.26,
+        "amount_yen": 82800000
+      },
+      "遠野": {
+        "count": 2,
+        "area_ha": 39.02,
+        "amount_yen": 39750000
+      },
+      "一関": {
+        "count": 2,
+        "area_ha": 28.92,
+        "amount_yen": 49070000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 2,
+        "area_ha": 34.71,
+        "amount_yen": 58500000
+      },
+      "宮古": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "岩泉": {
+        "count": 2,
+        "area_ha": 22.73,
+        "amount_yen": 22300000
+      },
+      "久慈（県北本局）": {
+        "count": 3,
+        "area_ha": 59.65,
+        "amount_yen": 90058000
+      },
+      "二戸": {
+        "count": 2,
+        "area_ha": 60.52,
+        "amount_yen": 55220000
+      }
+    },
+    "2024": {
+      "盛岡": {
+        "count": 2,
+        "area_ha": 22.32,
+        "amount_yen": 25250000
+      },
+      "奥州（県南本局）": {
+        "count": 2,
+        "area_ha": 19.8,
+        "amount_yen": 15424000
+      },
+      "花巻": {
+        "count": 2,
+        "area_ha": 23.69,
+        "amount_yen": 49100000
+      },
+      "遠野": {
+        "count": 1,
+        "area_ha": 18.73,
+        "amount_yen": 38560000
+      },
+      "一関": {
+        "count": 4,
+        "area_ha": 48.71,
+        "amount_yen": 48820000
+      },
+      "釜石（沿岸本局）": {
+        "count": 1,
+        "area_ha": 9.37,
+        "amount_yen": 8500000
+      },
+      "大船渡": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "宮古": {
+        "count": 4,
+        "area_ha": 55.76,
+        "amount_yen": 13500000
+      },
+      "岩泉": {
+        "count": 9,
+        "area_ha": 89.79,
+        "amount_yen": 88921000
+      },
+      "久慈（県北本局）": {
+        "count": 3,
+        "area_ha": 34.19,
+        "amount_yen": 53390000
+      },
+      "二戸": {
+        "count": 1,
+        "area_ha": 9.24,
+        "amount_yen": 17500000
+      }
+    },
+    "2025": {
+      "盛岡": {
+        "count": 6,
+        "area_ha": 87.12,
+        "amount_yen": 137583289
+      },
+      "奥州（県南本局）": {
+        "count": 3,
+        "area_ha": 37.09,
+        "amount_yen": 28900000
+      },
+      "花巻": {
+        "count": 5,
+        "area_ha": 74.97,
+        "amount_yen": 58860000
+      },
+      "遠野": {
+        "count": 2,
+        "area_ha": 37.87,
+        "amount_yen": 42750000
+      },
+      "一関": {
+        "count": 4,
+        "area_ha": 57.78,
+        "amount_yen": 68400000
+      },
+      "釜石（沿岸本局）": {
+        "count": 1,
+        "area_ha": 15.11,
+        "amount_yen": 22727272
+      },
+      "大船渡": {
+        "count": 1,
+        "area_ha": 19.85,
+        "amount_yen": 8000000
+      },
+      "宮古": {
+        "count": 5,
+        "area_ha": 68.13,
+        "amount_yen": 22270000
+      },
+      "岩泉": {
+        "count": 8,
+        "area_ha": 208.65,
+        "amount_yen": 137392000
+      },
+      "久慈（県北本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "二戸": {
+        "count": 1,
+        "area_ha": 14.42,
+        "amount_yen": 25010000
+      }
+    },
+    "2026": {
+      "盛岡": {
+        "count": 5,
+        "area_ha": 91.31,
+        "amount_yen": 129589000
+      },
+      "奥州（県南本局）": {
+        "count": 1,
+        "area_ha": 12.03,
+        "amount_yen": 10430000
+      },
+      "花巻": {
+        "count": 3,
+        "area_ha": 54.4,
+        "amount_yen": 50500000
+      },
+      "遠野": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "一関": {
+        "count": 1,
+        "area_ha": 10.65,
+        "amount_yen": 20800000
+      },
+      "釜石（沿岸本局）": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      },
+      "大船渡": {
+        "count": 2,
+        "area_ha": 39.01,
+        "amount_yen": 30000000
+      },
+      "宮古": {
+        "count": 3,
+        "area_ha": 26.32,
+        "amount_yen": 11950000
+      },
+      "岩泉": {
+        "count": 2,
+        "area_ha": 13.86,
+        "amount_yen": 33390000
+      },
+      "久慈（県北本局）": {
+        "count": 4,
+        "area_ha": 33.53,
+        "amount_yen": 13357000
+      },
+      "二戸": {
+        "count": 0,
+        "area_ha": 0.0,
+        "amount_yen": 0
+      }
+    }
+  }
+}
