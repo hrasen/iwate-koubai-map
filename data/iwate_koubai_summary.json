@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-16",
   "years": [
     {
       "fy": 2016,
@@ -65,7 +65,7 @@
       "fy": 2026,
       "code": "R8",
       "label": "令和8年度",
-      "note": "10月公売分まで"
+      "note": ""
     }
   ],
   "bureaus": [
@@ -348,19 +348,19 @@
         "amount_yen": 129589000
       },
       "県南広域振興局": {
-        "count": 5,
-        "area_ha": 77.08,
-        "amount_yen": 81730000
+        "count": 10,
+        "area_ha": 166.03,
+        "amount_yen": 153315654
       },
       "沿岸広域振興局": {
-        "count": 7,
-        "area_ha": 79.19,
-        "amount_yen": 75340000
+        "count": 10,
+        "area_ha": 128.03,
+        "amount_yen": 106080000
       },
       "県北広域振興局": {
-        "count": 4,
-        "area_ha": 33.53,
-        "amount_yen": 13357000
+        "count": 6,
+        "area_ha": 88.46,
+        "amount_yen": 70245000
       }
     }
   },
@@ -947,19 +947,19 @@
         "amount_yen": 10430000
       },
       "花巻": {
-        "count": 3,
-        "area_ha": 54.4,
-        "amount_yen": 50500000
+        "count": 4,
+        "area_ha": 69.13,
+        "amount_yen": 72600000
       },
       "遠野": {
-        "count": 0,
-        "area_ha": 0.0,
-        "amount_yen": 0
+        "count": 1,
+        "area_ha": 13.21,
+        "amount_yen": 17500000
       },
       "一関": {
-        "count": 1,
-        "area_ha": 10.65,
-        "amount_yen": 20800000
+        "count": 4,
+        "area_ha": 71.66,
+        "amount_yen": 52785654
       },
       "釜石（沿岸本局）": {
         "count": 0,
@@ -977,14 +977,14 @@
         "amount_yen": 11950000
       },
       "岩泉": {
-        "count": 2,
-        "area_ha": 13.86,
-        "amount_yen": 33390000
+        "count": 5,
+        "area_ha": 62.7,
+        "amount_yen": 64130000
       },
       "久慈（県北本局）": {
-        "count": 4,
-        "area_ha": 33.53,
-        "amount_yen": 13357000
+        "count": 6,
+        "area_ha": 88.46,
+        "amount_yen": 70245000
       },
       "二戸": {
         "count": 0,

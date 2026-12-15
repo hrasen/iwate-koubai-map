@@ -1,9 +1,9 @@
 {
   "pdf_hashes": {
-    "2026": "6c240ee5795ce3475dcab4a2636c9b0e035f49ce7b92197ec7e4c6296f4da44f"
+    "2026": "21d854369f0f4ad3d6d4ea2451ec9344681d46d71d6ea14b04973d64a6a23da5"
   },
   "notes_by_fy": {
-    "2026": "10月公売分まで"
+    "2026": ""
   },
   "dynamic_lots_by_fy": {
     "2026": [
@@ -258,6 +258,126 @@
         "district": "飛(2)",
         "area_ha": 13.28,
         "amount_yen": 3000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "702",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "岩泉",
+        "district": "千丈(4)(5)(7)(8)",
+        "area_ha": 7.42,
+        "amount_yen": 7860000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "704",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "岩泉",
+        "district": "曲沢(1)(2)",
+        "area_ha": 19.93,
+        "amount_yen": 10350000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "705",
+        "bureau": "沿岸広域振興局",
+        "suboffice": "岩泉",
+        "district": "中里(1)",
+        "area_ha": 21.49,
+        "amount_yen": 12530000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "709",
+        "bureau": "県南広域振興局",
+        "suboffice": "花巻",
+        "district": "合石(2)(3)",
+        "area_ha": 14.73,
+        "amount_yen": 22100000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "711",
+        "bureau": "県北広域振興局",
+        "suboffice": "久慈（県北本局）",
+        "district": "向田(2)",
+        "area_ha": 24.44,
+        "amount_yen": 28000000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "712",
+        "bureau": "県北広域振興局",
+        "suboffice": "久慈（県北本局）",
+        "district": "有家(1)(2)(3)",
+        "area_ha": 30.49,
+        "amount_yen": 28888000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "713",
+        "bureau": "県南広域振興局",
+        "suboffice": "一関",
+        "district": "明神",
+        "area_ha": 15.11,
+        "amount_yen": 3500000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "714",
+        "bureau": "県南広域振興局",
+        "suboffice": "一関",
+        "district": "長根",
+        "area_ha": 33.64,
+        "amount_yen": 20460000
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "11月(7)",
+        "lot_no": "715",
+        "bureau": "県南広域振興局",
+        "suboffice": "一関",
+        "district": "坊主前(2)",
+        "area_ha": 12.26,
+        "amount_yen": 8025654
+      },
+      {
+        "fy": 2026,
+        "code": "R8",
+        "label": "令和8年度",
+        "round": "12月(8)",
+        "lot_no": "811",
+        "bureau": "県南広域振興局",
+        "suboffice": "遠野",
+        "district": "物見山",
+        "area_ha": 13.21,
+        "amount_yen": 17500000
       }
     ]
   }
